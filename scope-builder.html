@@ -338,6 +338,18 @@
     perUse: [ { name: "Async video response", price: 125 }, { name: "Live video interview", price: 275 } ],
     pack5Off: 10,
     pack10Off: 20,
+    dayRate: 1500,
+    opsSizes: [ { name: "Up to 25 people", mult: 1 }, { name: "26 to 75 people", mult: 1.4 }, { name: "76+ people", mult: 1.8 } ],
+    opsPieces: [
+      { name: "Discovery and leadership interviews", def: "Goals, pain points and what success looks like", days: 2, locked: true },
+      { name: "Systems and tools audit", def: "ATS, project tools and trackers: what's used and what's not", days: 2 },
+      { name: "Production and workflow review", def: "How work moves from brief to delivery, and where it stalls", days: 3 },
+      { name: "Org mapping", def: "Who does what, reporting lines, overlaps and gaps", days: 2 },
+      { name: "Skills mapping", def: "Skills by role and person, and where the gaps are", days: 3 },
+      { name: "Freelancer and resourcing review", def: "How freelancers are found, booked and paid, and what it costs", days: 2 },
+      { name: "AI and automation opportunities", def: "Repeat work that tools could take on", days: 2 },
+      { name: "Findings, roadmap and readout", def: "What works, what doesn't, and a prioritized plan", days: 2, locked: true }
+    ],
     embedded: [7500, 12500, 17500],
     coaching: 2500
   };
@@ -379,6 +391,7 @@
   function freshState() {
     return {
       rec: { on: true, billing: "lump-weekly", list: [newPkg()] },
+      ops: { on: false, size: 0, pick: C.opsPieces.map(function (p) { return !!p.locked; }) },
       advisory: { on: false, days: 1, months: 3, coaching: false, coachMonths: 3 },
       adhoc: { on: false, tier: 1, hrsOn: false, hrs: C.scale[0].hrs, weeks: 1, steps: C.adhocSteps.map(function () { return false; }), qty: C.perUse.map(function () { return 0; }) },
       confidential: false
@@ -421,8 +434,15 @@
   }
   function livePkgs() { return S.rec.list.filter(function (P) { return recRoles(P) > 0; }); }
 
+  function opsDays() { var d = 0; C.opsPieces.forEach(function (p, i) { if (p.locked || S.ops.pick[i]) d += p.days * C.opsSizes[S.ops.size].mult; }); return d; }
+  function opsWeeks() { return Math.max(3, Math.min(6, Math.ceil(opsDays() / 4))); }
   function calc() {
     var out = { groups: [], subtotal: 0, conf: 0 };
+    if (S.ops.on) {
+      var orows = [], ot = 0;
+      C.opsPieces.forEach(function (p, i) { if (p.locked || S.ops.pick[i]) { var v = p.days * C.opsSizes[S.ops.size].mult * C.dayRate; ot += v; orows.push([p.name, v]); } });
+      out.groups.push({ key: "ops", name: "Talent operations", rows: orows, total: ot });
+    }
     if (S.rec.on && livePkgs().length) {
       var rrows = [], rt = 0, rw = 0;
       livePkgs().forEach(function (P) {
@@ -465,10 +485,18 @@
   }
 
   function renderModules() {
-    var h = "", R = S.rec, lump = isLump();
+    var h = "", R = S.rec, lump = isLump(), O = S.ops;
+    h += '<section class="card' + (O.on ? "" : " off") + '">' + head("01", "ops", "Talent operations", "A look under the hood before anything changes. Pick what you need; we finish with findings and a plan.", O.on, O.on ? '<span class="rate" style="font-family:var(--mono);color:var(--accent);white-space:nowrap">' + fmt(opsDays() * C.dayRate) + "</span>" : "") + '<div class="mod-body">' +
+      '<div><span class="label">How many people are in scope?</span><div class="pills">' + C.opsSizes.map(function (z, i) { return '<button type="button" class="pill' + (i === O.size ? " on" : "") + '" data-act="osize" data-v="' + i + '">' + z.name + "</button>"; }).join("") + "</div></div>" +
+      '<div><span class="label">Pick what you need</span><div class="steps">' + C.opsPieces.map(function (p, i) {
+        return '<label class="step" style="grid-template-columns:22px minmax(0,1fr) 90px;align-items:start"><input type="checkbox" data-act="opick" data-v="' + i + '"' + (p.locked || O.pick[i] ? " checked" : "") + (p.locked ? " disabled" : "") + "><span>" + p.name + (p.locked ? ' <span class="mono">Always included</span>' : "") + '<br><span class="soft" style="font-size:13px">' + p.def + '</span></span><span class="p">' + fmt(p.days * C.opsSizes[O.size].mult * C.dayRate) + "</span></label>";
+      }).join("") + '</div><p class="hint">About ' + opsWeeks() + " weeks, start to readout. Half on signing, half at the readout.</p></div>" +
+      '<p class="hint team-only" style="border-top:1px dashed var(--accent);padding-top:8px;color:var(--accent)">Team only: ' + (Math.round(opsDays() * 10) / 10) + " days at " + fmt(C.dayRate) + "/day</p>" +
+      "</div></section>";
+
 
     var tw = livePkgs().reduce(function (a, P) { return a + recWeekly(P); }, 0);
-    h += '<section class="card' + (R.on ? "" : " off") + '">' + head("01", "rec", "Recruiting", "Tell us how far you want us to go. Every level starts at intake; you choose where we stop. Mix levels in one scope with more than one package.", R.on, R.on ? '<span class="rate" style="font-family:var(--mono);color:var(--accent);white-space:nowrap">' + (tw ? fmt(tw) + "/wk" : "Add a role") + "</span>" : "") + '<div class="mod-body">';
+    h += '<section class="card' + (R.on ? "" : " off") + '">' + head("02", "rec", "Recruiting", "Tell us how far you want us to go. Every level starts at intake; you choose where we stop. Mix levels in one scope with more than one package.", R.on, R.on ? '<span class="rate" id="recHead" style="font-family:var(--mono);color:var(--accent);white-space:nowrap">' + (tw ? fmt(tw) + "/wk" : "Add a role") + "</span>" : "") + '<div class="mod-body">';
     R.list.forEach(function (P, pi) {
       var c = recCalc(P), n = recRoles(P);
       h += '<div class="item"><div class="item-head"><span class="label" style="margin:0;flex:1">Package ' + (pi + 1) + '</span><span class="rate">' + (n ? fmt(recWeekly(P)) + "/wk" : "Add a role") + "</span>" +
@@ -496,7 +524,7 @@
       "</div></section>";
 
     var ad = S.advisory;
-    h += '<section class="card' + (ad.on ? "" : " off") + '">' + head("02", "advisory", "Advisory and embedded", "Hiring strategy, TA operations, change management and leadership coaching, working inside your team. Priced monthly.", ad.on) + '<div class="mod-body">' +
+    h += '<section class="card' + (ad.on ? "" : " off") + '">' + head("03", "advisory", "Advisory and embedded", "Hiring strategy, TA operations, change management and leadership coaching, working inside your team. Priced monthly.", ad.on) + '<div class="mod-body">' +
       '<div><span class="label">Embedded days per week</span><div class="pills">' +
       [0, 1, 2, 3].map(function (d) { return '<button type="button" class="pill' + (ad.days === d ? " on" : "") + '" data-act="days" data-v="' + d + '">' + (d ? plural(d, "day") + "<small>" + fmt(C.embedded[d - 1]) + "/mo</small>" : "None") + "</button>"; }).join("") + "</div></div>" +
       (ad.days ? '<div><span class="label">Months</span><div class="range-row"><input type="range" min="1" max="12" value="' + ad.months + '" data-act="amonths" aria-label="Months embedded"><output>' + plural(ad.months, "month") + "</output></div></div>" : "") +
@@ -505,7 +533,7 @@
       "</div></section>";
 
     var x = S.adhoc;
-    h += '<section class="card' + (x.on ? "" : " off") + '">' + head("03", "adhoc", "Ad hoc", "Add a single step, book weekly hours, or buy video screens by the piece.", x.on) + '<div class="mod-body">' +
+    h += '<section class="card' + (x.on ? "" : " off") + '">' + head("04", "adhoc", "Ad hoc", "Add a single step, book weekly hours, or buy video screens by the piece.", x.on) + '<div class="mod-body">' +
       '<div><span class="label">Seniority</span>' + pills("atier", C.tiers, x.tier) + "</div>" +
       '<div><span class="label">Single steps</span><div class="steps">' + C.adhocSteps.map(function (s, i) {
         return '<label class="step" style="grid-template-columns:22px minmax(0,1fr) 90px"><input type="checkbox" data-act="step" data-v="' + i + '"' + (x.steps[i] ? " checked" : "") + "><span>" + s[0] + '</span><span class="p">' + fmt(s[1] * hourly(x.tier)) + "</span></label>";
@@ -524,6 +552,7 @@
   function billingLines(r) {
     var lines = [];
     r.groups.forEach(function (g) {
+      if (g.key === "ops") { lines.push(["Talent operations, on signing", fmt(g.total / 2)]); lines.push(["Talent operations, at readout", fmt(g.total - g.total / 2)]); }
       if (g.key === "rec") {
         var b = S.rec.billing, m = C.roleMinWeeks;
         if (b.indexOf("lump") === 0) {
@@ -560,7 +589,7 @@
       '<div class="ledger-row total"><span>Estimated total</span><span>' + fmt(r.total) + "</span></div>";
     var bl = termsLines(r) || billingLines(r);
     $("billing").innerHTML = bl.length ? bl.map(function (l) { return "<div><span>" + l[0] + "</span><span>" + l[1] + "</span></div>"; }).join("") : '<p class="empty">Nothing selected yet.</p>';
-    var tw = livePkgs().reduce(function (a, P) { return a + recWeekly(P); }, 0), hd = document.querySelector('#modules .mod-head .rate'); if (hd) hd.textContent = tw ? fmt(tw) + "/wk" : "Add a role";
+    var tw = livePkgs().reduce(function (a, P) { return a + recWeekly(P); }, 0), hd = document.querySelector('#recHead'); if (hd) hd.textContent = tw ? fmt(tw) + "/wk" : "Add a role";
     if (isTeam) renderSplitCards();
   }
   function renderAll() { renderModules(); renderSummary(); }
@@ -569,7 +598,8 @@
   $("modules").addEventListener("click", function (e) {
     var t = e.target.closest("[data-act]"); if (!t || t.tagName === "INPUT") return;
     var a = t.dataset.act, i = +t.dataset.i, v = t.dataset.v, P = S.rec.list[+t.dataset.p];
-    if (a === "depth") P.depth = +v;
+    if (a === "osize") S.ops.size = +v;
+    else if (a === "depth") P.depth = +v;
     else if (a === "cnt") P.counts[i] = Math.max(0, P.counts[i] + (+v));
     else if (a === "pace") P.pace = +v;
     else if (a === "padd") S.rec.list.push(newPkg());
@@ -586,6 +616,7 @@
     var t = e.target, a = t.dataset.act;
     if (a === "mod") S[t.dataset.g].on = t.checked;
     else if (a === "coach") S.advisory.coaching = t.checked;
+    else if (a === "opick") S.ops.pick[+t.dataset.v] = t.checked;
     else if (a === "ahrsOn") S.adhoc.hrsOn = t.checked;
     else if (a === "step") S.adhoc.steps[+t.dataset.v] = t.checked;
     else if (t.type === "range") { renderModules(); return; }
@@ -623,12 +654,15 @@
     var has = {}; r.groups.forEach(function (g) { has[g.key] = g; });
 
     var longest = 0;
+    if (has.ops) longest = Math.max(longest, opsWeeks());
     if (has.rec) livePkgs().forEach(function (P) { longest = Math.max(longest, recWeeks(P)); });
     if (has.advisory) longest = Math.max(longest, (S.advisory.days ? S.advisory.months : 0) * 4.33, (S.advisory.coaching ? S.advisory.coachMonths : 0) * 4.33);
     if (has.adhoc && S.adhoc.hrsOn) longest = Math.max(longest, S.adhoc.weeks);
     var notice = longest <= 2 ? 3 : longest <= 4 ? 7 : 14;
 
     var svc = [];
+    if (has.ops) svc.push("<p><strong>Talent operations: discovery and audit.</strong> For " + C.opsSizes[S.ops.size].name.toLowerCase() + " in scope, over about " + plural(opsWeeks(), "week") + ". Long Lead will deliver:</p><ul>" +
+      C.opsPieces.filter(function (p, i) { return p.locked || S.ops.pick[i]; }).map(function (p) { return "<li>" + p.name + ": " + p.def + "</li>"; }).join("") + "</ul><p>Work beyond these pieces, including putting the recommendations in place, can be added with a revised scope.</p>");
     if (has.rec) livePkgs().forEach(function (P, pi) {
       var d = C.depths[P.depth], multi = livePkgs().length > 1;
       svc.push("<p><strong>Recruiting" + (multi ? ", package " + (pi + 1) : "") + ": " + d.name + ".</strong> For " + plural(recRoles(P), "role") + ": " + recMix(P) + (P.focus ? " (" + esc(P.focus) + ")" : "") + ", " + C.pace[P.pace].name.toLowerCase() + " pace, estimated " + plural(recWeeks(P), "week") + ". Long Lead will deliver:</p><ul>" +
@@ -640,6 +674,7 @@
     if (has.adhoc) svc.push("<p><strong>Ad hoc.</strong> The individual steps, weekly hours and per-use screens listed in Schedule A.</p>");
 
     var pay = [];
+    if (has.ops) { var oh = Math.round(has.ops.total / 2); pay.push(["Talent operations (1/2)", fmt(oh), "On execution of this Agreement"]); pay.push(["Talent operations (balance)", fmt(has.ops.total - oh), "At the findings readout"]); }
     if (has.rec) {
       var b = S.rec.billing, wk = has.rec.weekly, m = C.roleMinWeeks;
       if (b.indexOf("lump") === 0) {
@@ -721,6 +756,7 @@
       C.tiers.map(function (t, i) { return '<div class="set-row"><span>' + t.name + ' (% above base)</span><input type="number" step="5" data-path="tiers.' + i + '.mult" data-pct="1" value="' + Math.round((t.mult - 1) * 100) + '"></div>'; }).join("") + "</fieldset>";
     h += '<fieldset><legend>Recruiting</legend>' + C.depths.map(function (d, i) { return setInput(d.name + " (hrs per role per week)", "depths." + i + ".hrs", 0.5); }).join("") +
       setInput("Each additional role (% off)", "extraRolePct") + setInput("Weekly floor ($)", "floor", 50) + "</fieldset>";
+    h += '<fieldset><legend>Talent operations</legend>' + setInput("Day rate ($)", "dayRate", 50) + C.opsPieces.map(function (p, i) { return setInput(p.name + " (days)", "opsPieces." + i + ".days", 0.5); }).join("") + "</fieldset>";
     h += '<fieldset><legend>Advisory</legend>' + C.embedded.map(function (v, i) { return setInput("Embedded " + plural(i + 1, "day") + "/wk ($/mo)", "embedded." + i, 500); }).join("") + setInput("Coaching ($/mo)", "coaching", 100) + "</fieldset>";
     $("setGrid").innerHTML = h;
   }
@@ -747,6 +783,9 @@
       ["Lead generation and intro", 10, TI], ["Discovery, proposal and close", 5, TI], ["Kickoff and intake", 5, LL], ["Calibration", 5, LL],
       ["Sourcing", 20, OUT], ["Questionnaire vetting", 10, OUT], ["Video screening", 15, LL], ["Submission and bench delivery", 10, LL],
       ["Account management and renewal", 10, TI], ["House: overhead, BD, discretionary", 10, HOUSE]] },
+    { key: "ops", name: "Talent operations", rows: [
+      ["Lead generation and intro", 10, TI], ["Proposal, pricing and close", 5, TI], ["Discovery and leadership interviews", 15, TI],
+      ["Audit, mapping and analysis", 40, LL], ["Findings, roadmap and readout", 15, SPLIT], ["Account management and expansion", 5, TI], ["House: overhead, BD, discretionary", 10, HOUSE]] },
     { key: "advisory", name: "Advisory and embedded", rows: [
       ["Lead generation and intro", 10, TI], ["Discovery and needs assessment", 5, TI], ["Proposal, pricing and close", 5, TI], ["Kickoff and intake", 5, LL],
       ["Hiring strategy and process design", 10, LL], ["Hiring manager and interviewer coaching", 10, LL], ["Embedded support", 15, LL], ["Execution support", 25, OUT],
