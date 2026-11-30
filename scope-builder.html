@@ -723,7 +723,7 @@
   function setPath(p, v) { var k = p.split("."), o = C; for (var i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = v; }
   function renderSettings() {
     var h = '<fieldset><legend>Hourly rate</legend>' + setInput("Base hourly rate ($)", "hourlyBase") +
-      C.tiers.map(function (t, i) { return setInput(t.name + " multiplier", "tiers." + i + ".mult", 0.05); }).join("") + "</fieldset>";
+      C.tiers.map(function (t, i) { return '<div class="set-row"><span>' + t.name + ' (% above base)</span><input type="number" step="5" data-path="tiers.' + i + '.mult" data-pct="1" value="' + Math.round((t.mult - 1) * 100) + '"></div>'; }).join("") + "</fieldset>";
     h += '<fieldset><legend>Recruiting</legend>' + C.depths.map(function (d, i) { return setInput(d.name + " (hrs per role per week)", "depths." + i + ".hrs", 0.5); }).join("") +
       setInput("Each additional role (% off)", "extraRolePct") + setInput("Weekly floor ($)", "floor", 50) + "</fieldset>";
     h += '<fieldset><legend>Advisory</legend>' + C.embedded.map(function (v, i) { return setInput("Embedded " + plural(i + 1, "day") + "/wk ($/mo)", "embedded." + i, 500); }).join("") + setInput("Coaching ($/mo)", "coaching", 100) + "</fieldset>";
@@ -734,6 +734,7 @@
     $("setGrid").addEventListener("input", function (e) {
       var p = e.target.dataset.path; if (!p) return;
       var v = parseFloat(e.target.value); if (isNaN(v)) return;
+      if (e.target.dataset.pct) v = 1 + v / 100;
       setPath(p, v); saveC(); renderAll();
     });
     $("exportBtn").addEventListener("click", function () { var t = $("setIO"); t.style.display = "block"; t.value = JSON.stringify(C, null, 2); t.select(); });
