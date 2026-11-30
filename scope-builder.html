@@ -490,7 +490,7 @@
       '<div><span class="label">How many people are in scope?</span><div class="pills">' + C.opsSizes.map(function (z, i) { return '<button type="button" class="pill' + (i === O.size ? " on" : "") + '" data-act="osize" data-v="' + i + '">' + z.name + "</button>"; }).join("") + "</div></div>" +
       '<div><span class="label">Pick what you need</span><div class="steps">' + C.opsPieces.map(function (p, i) {
         return '<label class="step" style="grid-template-columns:22px minmax(0,1fr) 90px;align-items:start"><input type="checkbox" data-act="opick" data-v="' + i + '"' + (p.locked || O.pick[i] ? " checked" : "") + (p.locked ? " disabled" : "") + "><span>" + p.name + (p.locked ? ' <span class="mono">Always included</span>' : "") + '<br><span class="soft" style="font-size:13px">' + p.def + '</span></span><span class="p">' + fmt(p.days * C.opsSizes[O.size].mult * C.dayRate) + "</span></label>";
-      }).join("") + '</div><p class="hint">About ' + opsWeeks() + " weeks, start to readout. Half on signing, half at the readout.</p></div>" +
+      }).join("") + '</div><p class="hint">About ' + opsWeeks() + " weeks, start to readout. One third on signing, one third at the midpoint, one third at the readout.</p></div>" +
       '<p class="hint team-only" style="border-top:1px dashed var(--accent);padding-top:8px;color:var(--accent)">Team only: ' + (Math.round(opsDays() * 10) / 10) + " days at " + fmt(C.dayRate) + "/day</p>" +
       "</div></section>";
 
@@ -552,7 +552,7 @@
   function billingLines(r) {
     var lines = [];
     r.groups.forEach(function (g) {
-      if (g.key === "ops") { lines.push(["Talent operations, on signing", fmt(g.total / 2)]); lines.push(["Talent operations, at readout", fmt(g.total - g.total / 2)]); }
+      if (g.key === "ops") { var o3 = Math.round(g.total / 3); lines.push(["Talent operations, on signing", fmt(o3)]); lines.push(["Talent operations, midpoint", fmt(o3)]); lines.push(["Talent operations, at readout", fmt(g.total - o3 * 2)]); }
       if (g.key === "rec") {
         var b = S.rec.billing, m = C.roleMinWeeks;
         if (b.indexOf("lump") === 0) {
@@ -674,7 +674,7 @@
     if (has.adhoc) svc.push("<p><strong>Ad hoc.</strong> The individual steps, weekly hours and per-use screens listed in Schedule A.</p>");
 
     var pay = [];
-    if (has.ops) { var oh = Math.round(has.ops.total / 2); pay.push(["Talent operations (1/2)", fmt(oh), "On execution of this Agreement"]); pay.push(["Talent operations (balance)", fmt(has.ops.total - oh), "At the findings readout"]); }
+    if (has.ops) { var oh = Math.round(has.ops.total / 3); pay.push(["Talent operations (1/3)", fmt(oh), "On execution of this Agreement"]); pay.push(["Talent operations (1/3)", fmt(oh), "Around " + fmtDate(addWeeks(start, opsWeeks() / 2))]); pay.push(["Talent operations (balance)", fmt(has.ops.total - oh * 2), "At the findings readout"]); }
     if (has.rec) {
       var b = S.rec.billing, wk = has.rec.weekly, m = C.roleMinWeeks;
       if (b.indexOf("lump") === 0) {
