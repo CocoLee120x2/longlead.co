@@ -495,7 +495,7 @@
       '<div><span class="label">How many packs</span><div class="qty"><button type="button" data-act="hqty" data-v="-1" aria-label="Fewer packs">-</button><span>' + S.hours.qty + '</span><button type="button" data-act="hqty" data-v="1" aria-label="More packs">+</button></div></div></div></section>';
 
     var ad = S.advisory;
-    h += '<section class="card' + (ad.on ? "" : " off") + '">' + head("04", "advisory", "Advisory and embedded", "Led by The Inventory", "Hiring strategy, TA operations, change management and leadership coaching, working inside your team. Priced monthly.", ad.on) + '<div class="mod-body">' +
+    h += '<section class="card' + (ad.on ? "" : " off") + '">' + head("04", "advisory", "Advisory and embedded", "", "Hiring strategy, TA operations, change management and leadership coaching, working inside your team. Priced monthly.", ad.on) + '<div class="mod-body">' +
       '<div><span class="label">Embedded days per week</span><div class="pills">' +
       [0, 1, 2, 3].map(function (d) { return '<button type="button" class="pill' + (ad.days === d ? " on" : "") + '" data-act="days" data-v="' + d + '">' + (d ? plural(d, "day") + "<small>" + fmt(C.embedded[d - 1]) + "/mo</small>" : "None") + "</button>"; }).join("") + "</div></div>" +
       (ad.days ? '<div><span class="label">Months</span><div class="range-row"><input type="range" min="1" max="12" value="' + ad.months + '" data-act="amonths" aria-label="Months embedded"><output>' + plural(ad.months, "month") + "</output></div></div>" : "") +
