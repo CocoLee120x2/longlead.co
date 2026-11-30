@@ -214,7 +214,7 @@
     <span class="mono">Team view</span>
     <button class="btn hide-on-share" type="button" data-jump="settings">Settings</button>
     <button class="btn hide-on-share" type="button" data-jump="split">Partner split</button>
-    <button class="btn" type="button" id="shareBtn">Hide team panels</button>
+    <button class="btn" type="button" id="shareBtn">Client view</button>
   </div>
 
   <header class="page-head">
@@ -726,7 +726,7 @@
     $("defaultsBtn").addEventListener("click", function () { C = clone(DEFAULTS); try { localStorage.removeItem(STORE); } catch (e) {} renderSettings(); renderAll(); });
     $("shareBtn").addEventListener("click", function () {
       var on = document.body.classList.toggle("screenshare");
-      this.textContent = on ? "Show team panels" : "Hide team panels";
+      this.textContent = on ? "Team view" : "Client view";
     });
     document.querySelectorAll("[data-jump]").forEach(function (b) { b.addEventListener("click", function () { $(b.dataset.jump).scrollIntoView({ behavior: "smooth" }); }); });
   }
