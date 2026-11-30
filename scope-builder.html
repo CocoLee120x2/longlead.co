@@ -380,7 +380,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
 
-  function newPkg() { return { depth: 1, counts: [0, 1, 0, 0], pace: 0, weeks: C.roleMinWeeks, focus: "" }; }
+  function newPkg() { return { depth: 1, counts: [0, 0, 0, 0], pace: 0, weeks: C.roleMinWeeks, focus: "" }; }
   function freshState() {
     return {
       rec: { on: true, billing: "lump-weekly", list: [newPkg()] },
