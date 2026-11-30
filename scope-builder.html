@@ -113,6 +113,8 @@
   .pack.on { border-color: var(--accent); background: var(--accent-dim); }
   .pack b { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; display: block; }
   .pack span { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); display: block; }
+  .deliv { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.65; }
+  .deliv li.x { color: var(--ink-soft); opacity: .55; text-decoration: line-through; }
   .pack em { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--accent); }
 
   .toggle-line { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
@@ -221,7 +223,7 @@
   <header class="page-head">
     <p class="eyebrow">The Inventory, powered by Long Lead</p>
     <h1>Scope Builder</h1>
-    <p class="sub">Every way to work with us, in one place. Turn on what you need, mix and match, and the price updates as you go. Pricing slides with seniority: more senior work takes more time.</p>
+    <p class="sub">Tell us how far you want us to go, and you'll see exactly what you get and what it costs. Every name we touch is yours to keep.</p>
   </header>
 
   <div class="grid">
@@ -237,7 +239,7 @@
           <input type="number" id="discVal" min="0" step="1" placeholder="0" aria-label="Discount amount">
         </div>
         <div id="totalBox"></div>
-        <p class="footnote">An estimate to plan with. Final terms are confirmed in the signed agreement. Roles are billed until filled, so the role figure is an estimate.</p>
+        <p class="footnote">An estimate to plan with. Final terms are confirmed in the signed agreement. Recruiting runs week to week, so the recruiting figure is an estimate.</p>
       </section>
       <section class="card">
         <p class="eyebrow">How it bills</p>
@@ -245,7 +247,7 @@
       </section>
       <section class="card">
         <div class="toggle-line">
-          <div><span class="label" style="margin-bottom:4px">Confidential search</span><p>Adds <span id="confPctLabel">20</span>% to weekly role and bench rates for discreet searches. Hours, advisory and ad hoc aren't marked up.</p></div>
+          <div><span class="label" style="margin-bottom:4px">Confidential search</span><p>Adds <span id="confPctLabel">20</span>% to recruiting for discreet searches. Advisory and ad hoc aren't marked up.</p></div>
           <label class="switch"><input type="checkbox" id="confidential" aria-label="Confidential search"><span></span></label>
         </div>
       </section>
@@ -270,7 +272,7 @@
   </section>
 
   <section class="card team-only no-print" id="settings" style="margin-top:24px">
-    <div class="mod-head"><div><p class="eyebrow">Team only</p><h2>Settings</h2><p>Rates for this browser. Changes save here automatically. To make them the default for every client, use Export and send the code to update the file.</p></div></div>
+    <div class="mod-head"><div><p class="eyebrow">Team only</p><h2>Settings</h2><p>Hours and rates behind the prices. Clients never see this. Rates for this browser. Changes save here automatically. To make them the default for every client, use Export and send the code to update the file.</p></div></div>
     <div class="set-grid" id="setGrid"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
       <button class="btn" type="button" id="exportBtn">Export settings</button>
@@ -307,33 +309,36 @@
 (function () {
   /* ======= FILE DEFAULTS: edit these, or paste exported settings here ======= */
   var DEFAULTS = {
-    hourlyBase: 100,
+    hourlyBase: 150,
     tiers: [
-      { name: "Coordinator / Associate", def: "Coordinators, associates and specialists.", weekly: 1500, mult: 1 },
-      { name: "Manager / Sr Manager", def: "Managers and senior managers.", weekly: 2000, mult: 1.15 },
-      { name: "Director / VP", def: "Directors and VPs.", weekly: 2750, mult: 1.3 },
-      { name: "C-suite", def: "C-suite and executive roles.", weekly: 3500, mult: 1.5 }
+      { name: "Coordinator / Associate", def: "Coordinators, associates and specialists.", mult: 1 },
+      { name: "Manager / Sr Manager", def: "Managers and senior managers.", mult: 1.15 },
+      { name: "Director / VP", def: "Directors and VPs.", mult: 1.3 },
+      { name: "C-suite", def: "C-suite and executive roles.", mult: 1.5 }
     ],
-    speed: [
-      { name: "Steady build", def: "One recruiter, steady weekly pace.", amt: 0 },
-      { name: "Accelerated", def: "More hours, faster turnaround.", amt: 500 },
-      { name: "All hands", def: "Everybody on it. Fastest possible fill.", amt: 1000 }
+    depths: [
+      { name: "Sourced bench", stop: "Stops at outreach", hrs: 4, low: 3, high: 5, unit: "names" },
+      { name: "Screened bench", stop: "Stops at screens", hrs: 6, low: 1, high: 2, unit: "screens" },
+      { name: "Full search", stop: "Stops at the offer", hrs: 10, low: 1, high: 2, unit: "screens" }
     ],
-    seatRate: 300,
-    extraSearchPct: 0,
+    pace: [
+      { name: "Steady", def: "Every role stays active at a steady weekly pace.", mult: 1 },
+      { name: "Accelerated", def: "Faster movement for tight hiring goals.", mult: 1.4 }
+    ],
+    extraRolePct: 0,
+    floor: 1500,
     confidentialPct: 20,
     roleMinWeeks: 4,
-    packs: [ { hrs: 10, off: 0 }, { hrs: 20, off: 5 }, { hrs: 40, off: 10 } ],
     scale: [ { hrs: 15, off: 0 }, { hrs: 20, off: 5 }, { hrs: 40, off: 10 } ],
     adhocSteps: [
       ["Kickoff and intake", 2],
       ["Calibration", 3],
       ["Sourcing (per week)", 10],
       ["Questionnaire vetting", 4],
-      ["Submission and bench delivery", 2],
       ["Hiring strategy and process design", 8],
       ["Hiring manager and interviewer coaching", 4],
-      ["Reporting and recaps", 2]
+      ["Reference checks", 2],
+      ["Offer support and negotiation", 3]
     ],
     perUse: [ { name: "Async video response", price: 125 }, { name: "Live video interview", price: 275 } ],
     pack5Off: 10,
@@ -343,8 +348,22 @@
   };
   /* ========================================================================== */
 
-  var TEAM_KEY = "inventory";
-  var STORE = "ll-scope-settings-v1";
+  var DELIVERABLES = [
+    ["A one-page brief per role, confirmed before we start", 0],
+    ["Search terms, target companies and adjacent titles", 0],
+    ["Sourcing and outreach to targeted candidates", 0],
+    ["Every name we reach out to, delivered weekly with a status: interested, not interested or no response", 0],
+    ["All names stay yours to keep", 0],
+    ["30-minute screens with targeted candidates", 1],
+    ["Notes and our recommendation on everyone we screen, fit or not", 1],
+    ["Closing the loop with anyone who isn't moving forward", 1],
+    ["Interview scheduling and candidate feedback", 2],
+    ["Reference checks", 2],
+    ["Offer support and negotiation", 2],
+    ["Weekly check-in on pipeline, blockers and priorities", 0]
+  ];
+
+  var STORE = "ll-scope-settings-v2";
   var params = new URLSearchParams(location.search);
   var isTeam = params.get("view") !== "client";
   if (isTeam) document.body.classList.add("team");
@@ -361,14 +380,10 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
 
-  var uid = 0;
-  function newRole() { return { id: ++uid, title: "", tier: 1, speed: 0, seats: 0, weeks: C.roleMinWeeks }; }
-  function newBench() { return { id: ++uid, focus: "", tier: 1, speed: 0, weeks: 4 }; }
+  function newPkg() { return { depth: 1, counts: [0, 1, 0, 0], pace: 0, weeks: C.roleMinWeeks, focus: "" }; }
   function freshState() {
     return {
-      roles: { on: true, list: [newRole()], billing: "lump-weekly" },
-      bench: { on: false, list: [newBench()] },
-      hours: { on: false, mode: "weekly", tier: 1, hrs: C.scale[0].hrs, weeks: 1, pack: 0, qty: 1 },
+      rec: { on: true, billing: "lump-weekly", list: [newPkg()] },
       advisory: { on: false, days: 1, months: 3, coaching: false, coachMonths: 3 },
       adhoc: { on: false, tier: 1, hrsOn: false, hrs: C.scale[0].hrs, weeks: 1, steps: C.adhocSteps.map(function () { return false; }), qty: C.perUse.map(function () { return 0; }) },
       confidential: false
@@ -378,67 +393,62 @@
 
   function hourly(t) { return C.hourlyBase * C.tiers[t].mult; }
   function confMult() { return S.confidential ? 1 + C.confidentialPct / 100 : 1; }
-  function searchWeekly(x, i, withSeats) {
-    var w = C.tiers[x.tier].weekly + C.speed[x.speed].amt + (withSeats ? x.seats * C.seatRate : 0);
-    if (i > 0) w = w * (1 - C.extraSearchPct / 100);
-    return w;
-  }
   function hoursMin() { return C.scale[0].hrs; }
   function hoursMax() { return C.scale[C.scale.length - 1].hrs; }
   function scaleOff(h) { var o = 0; C.scale.forEach(function (p) { if (h >= p.hrs) o = p.off; }); return o; }
   function clampH(h) { return Math.min(hoursMax(), Math.max(hoursMin(), h)); }
-  function hoursOff() { return scaleOff(S.hours.hrs); }
-  function hoursWeekly() { S.hours.hrs = Math.min(hoursMax(), Math.max(hoursMin(), S.hours.hrs)); return S.hours.hrs * hourly(S.hours.tier) * (1 - hoursOff() / 100); }
   function perUsePrice(i, q) {
     var p = C.perUse[i].price, tens = Math.floor(q / 10), r = q % 10, fives = Math.floor(r / 5), singles = r % 5;
     return tens * 10 * p * (1 - C.pack10Off / 100) + fives * 5 * p * (1 - C.pack5Off / 100) + singles * p;
   }
+  function isLump() { return S.rec.billing.indexOf("lump") === 0; }
+  function recWeeks(P) { return Math.max(P.weeks, isLump() ? C.roleMinWeeks : 1); }
+  function recRoles(P) { return P.counts.reduce(function (a, b) { return a + b; }, 0); }
+  function recMix(P) {
+    var parts = [];
+    P.counts.forEach(function (n, t) { if (n) parts.push(n + " " + C.tiers[t].name); });
+    return parts.join(", ");
+  }
+  /* hours behind the scenes: each role = depth hours x pace x its level's rate; most senior role full price, the rest get the additional-role discount */
+  function recCalc(P) {
+    var d = C.depths[P.depth], list = [], hrs = 0, raw = 0;
+    for (var t = C.tiers.length - 1; t >= 0; t--) for (var k = 0; k < P.counts[t]; k++) list.push(t);
+    list.forEach(function (t, i) {
+      var h = d.hrs * C.pace[P.pace].mult * (i === 0 ? 1 : 1 - C.extraRolePct / 100);
+      hrs += h; raw += h * hourly(t);
+    });
+    return { hrs: hrs, raw: raw, base: Math.max(C.floor, raw) };
+  }
+  function recWeekly(P) { return recCalc(P).base * confMult(); }
+  function recVolume(P) {
+    var d = C.depths[P.depth], m = recRoles(P) * C.pace[P.pace].mult;
+    var lo = Math.max(1, Math.round(d.low * m)), hi = Math.max(lo, Math.round(d.high * m));
+    return "Typically " + lo + " to " + hi + " " + d.unit + " a week across these roles.";
+  }
+  function livePkgs() { return S.rec.list.filter(function (P) { return recRoles(P) > 0; }); }
 
   function calc() {
     var out = { groups: [], subtotal: 0, conf: 0 };
-    var cm = confMult();
-
-    if (S.roles.on && S.roles.list.length) {
-      var rows = [], wk = 0, est = 0;
-      S.roles.list.forEach(function (r, i) {
-        var base = searchWeekly(r, i, true), w = base * cm, weeks = Math.max(r.weeks, S.roles.billing.indexOf("lump") === 0 ? C.roleMinWeeks : 1);
-        wk += w; est += w * weeks;
-        rows.push([(r.title || "Role " + (i + 1)) + " · " + C.tiers[r.tier].name + ", " + fmt(w) + "/wk × " + weeks, w * weeks]);
-        out.conf += (w - base) * weeks;
+    if (S.rec.on && livePkgs().length) {
+      var rrows = [], rt = 0, rw = 0;
+      livePkgs().forEach(function (P) {
+        var wb = recCalc(P).base, w = recWeekly(P), wk = recWeeks(P);
+        out.conf += (w - wb) * wk; rt += w * wk; rw += w;
+        rrows.push([C.depths[P.depth].name + " · " + recMix(P) + " · " + C.pace[P.pace].name + ", " + fmt(w) + "/wk × " + plural(wk, "week"), w * wk]);
       });
-      out.groups.push({ key: "roles", name: "Roles", rows: rows, total: est, weekly: wk });
-    }
-    if (S.bench.on && S.bench.list.length) {
-      var brows = [], btot = 0, bwk = 0;
-      S.bench.list.forEach(function (b, i) {
-        var base = searchWeekly(b, i, false), w = base * cm;
-        bwk += w; btot += w * b.weeks;
-        brows.push([(b.focus || "Bench " + (i + 1)) + " · " + C.tiers[b.tier].name + ", " + fmt(w) + "/wk × " + b.weeks, w * b.weeks]);
-        out.conf += (w - base) * b.weeks;
-      });
-      out.groups.push({ key: "bench", name: "Bench", rows: brows, total: btot, weekly: bwk });
-    }
-    if (S.hours.on) {
-      if (S.hours.mode === "pack") {
-        var pk = C.packs[S.hours.pack], pt = pk.hrs * hourly(S.hours.tier) * (1 - pk.off / 100) * S.hours.qty;
-        out.groups.push({ key: "hours", name: "Hours", rows: [[plural(S.hours.qty, pk.hrs + "-hour pack") + " · " + C.tiers[S.hours.tier].name, pt]], total: pt });
-      } else {
-      var hw = hoursWeekly(), ht = hw * S.hours.weeks;
-      out.groups.push({ key: "hours", name: "Hours", rows: [[S.hours.hrs + " hrs/wk × " + plural(S.hours.weeks, "week") + " · " + C.tiers[S.hours.tier].name + (hoursOff() ? ", " + hoursOff() + "% off" : ""), ht]], total: ht, weekly: hw });
-      }
+      out.groups.push({ key: "rec", name: "Recruiting", weekly: rw, rows: rrows, total: rt });
     }
     if (S.advisory.on) {
       var arows = [], at = 0;
       if (S.advisory.days > 0) { var em = C.embedded[S.advisory.days - 1] * S.advisory.months; at += em; arows.push(["Embedded, " + plural(S.advisory.days, "day") + "/wk × " + plural(S.advisory.months, "month"), em]); }
       if (S.advisory.coaching) { var co = C.coaching * S.advisory.coachMonths; at += co; arows.push(["Leadership coaching × " + plural(S.advisory.coachMonths, "month"), co]); }
-      if (arows.length) out.groups.push({ key: "advisory", name: "Advisory / embedded", rows: arows, total: at });
+      if (arows.length) out.groups.push({ key: "advisory", name: "Advisory and embedded", rows: arows, total: at });
     }
     if (S.adhoc.on) {
       var hrs = 0, xrows = [], xt = 0;
-      C.adhocSteps.forEach(function (s, i) { if (S.adhoc.steps[i]) hrs += s[1]; });
-      if (hrs) { var hp = hrs * hourly(S.adhoc.tier); xt += hp; xrows.push(["Steps, " + hrs + " hrs · " + C.tiers[S.adhoc.tier].name, hp]); }
-      C.perUse.forEach(function (u, i) { var q = S.adhoc.qty[i]; if (q) { var pp = perUsePrice(i, q); xt += pp; xrows.push([u.name + " × " + q, pp]); } });
+      C.adhocSteps.forEach(function (s, i) { if (S.adhoc.steps[i]) { var sp = s[1] * hourly(S.adhoc.tier); xt += sp; xrows.push([s[0], sp]); } });
       if (S.adhoc.hrsOn) { S.adhoc.hrs = clampH(S.adhoc.hrs); var aw = S.adhoc.hrs * hourly(S.adhoc.tier) * (1 - scaleOff(S.adhoc.hrs) / 100), at2 = aw * S.adhoc.weeks; xt += at2; xrows.push(["Weekly hours, " + S.adhoc.hrs + " hrs/wk × " + plural(S.adhoc.weeks, "week") + (scaleOff(S.adhoc.hrs) ? ", " + scaleOff(S.adhoc.hrs) + "% off" : ""), at2]); }
+      C.perUse.forEach(function (u, i) { var q = S.adhoc.qty[i]; if (q) { var pp = perUsePrice(i, q); xt += pp; xrows.push([u.name + " × " + q, pp]); } });
       if (xrows.length) out.groups.push({ key: "adhoc", name: "Ad hoc", rows: xrows, total: xt });
     }
     out.groups.forEach(function (g) { out.subtotal += g.total; });
@@ -450,69 +460,49 @@
   }
 
   /* ---------- module rendering ---------- */
-  function tierPills(group, idx, sel, withRate) {
-    return '<div class="pills">' + C.tiers.map(function (t, i) {
-      var extra = withRate === "weekly" ? fmt(t.weekly) + "/wk" : withRate === "hourly" ? fmt(hourly(i)) + "/hr" : "";
-      return '<button type="button" class="pill' + (i === sel ? " on" : "") + '" data-act="tier" data-g="' + group + '" data-i="' + idx + '" data-v="' + i + '">' + t.name + (extra ? "<small>" + extra + "</small>" : "") + "</button>";
-    }).join("") + '</div><p class="hint">' + C.tiers[sel].def + "</p>";
+  function pills(act, list, sel, label) {
+    return '<div class="pills">' + list.map(function (t, i) {
+      return '<button type="button" class="pill' + (i === sel ? " on" : "") + '" data-act="' + act + '" data-v="' + i + '">' + (label ? label(t, i) : t.name) + "</button>";
+    }).join("") + "</div>";
   }
-  function speedPills(group, idx, sel) {
-    return '<div class="pills">' + C.speed.map(function (s, i) {
-      return '<button type="button" class="pill' + (i === sel ? " on" : "") + '" data-act="speed" data-g="' + group + '" data-i="' + idx + '" data-v="' + i + '">' + s.name + (s.amt ? "<small>+" + fmt(s.amt) + "/wk</small>" : "") + "</button>";
-    }).join("") + '</div><p class="hint">' + C.speed[sel].def + "</p>";
-  }
-  function head(num, key, title, lead, blurb, on) {
-    return '<div class="mod-head"><div><span class="num">' + num + "</span> " + (lead ? '<span class="led">' + lead + "</span>" : "") +
-      "<h2>" + title + "</h2><p>" + blurb + '</p></div><label class="switch"><input type="checkbox" data-act="mod" data-g="' + key + '"' + (on ? " checked" : "") + ' aria-label="Include ' + title + '"><span></span></label></div>';
+  function head(num, key, title, blurb, on, right) {
+    return '<div class="mod-head"><div><span class="num">' + num + "</span><h2>" + title + "</h2><p>" + blurb + '</p></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">' +
+      '<label class="switch"><input type="checkbox" data-act="mod" data-g="' + key + '"' + (on ? " checked" : "") + ' aria-label="Include ' + title + '"><span></span></label>' + (right || "") + "</div></div>";
   }
 
   function renderModules() {
-    var h = "";
-    var lump = S.roles.billing.indexOf("lump") === 0;
+    var h = "", R = S.rec, lump = isLump();
 
-    h += '<section class="card' + (S.roles.on ? "" : " off") + '">' + head("01", "roles", "Roles", "", "Fill a seat. Billed weekly until the role is filled. We suggest a " + C.roleMinWeeks + "-week minimum to start.", S.roles.on) + '<div class="mod-body">';
-    S.roles.list.forEach(function (r, i) {
-      var w = searchWeekly(r, i, true) * confMult();
-      h += '<div class="item"><div class="item-head"><input type="text" placeholder="Role title (optional)" value="' + esc(r.title) + '" data-act="text" data-g="roles" data-i="' + i + '" aria-label="Role title"><span class="rate">' + fmt(w) + "/wk</span>" +
-        (S.roles.list.length > 1 ? '<button type="button" class="btn link" data-act="remove" data-g="roles" data-i="' + i + '">Remove</button>' : "") + "</div>" +
-        '<div><span class="label">Seniority</span>' + tierPills("roles", i, r.tier, "weekly") + "</div>" +
-        '<div><span class="label">Speed</span>' + speedPills("roles", i, r.speed) + "</div>" +
-        '<div><span class="label">Same-role headcount</span><div class="qty"><button type="button" data-act="seats" data-g="roles" data-i="' + i + '" data-v="-1" aria-label="Fewer seats">-</button><span>' + (r.seats + 1) + '</span><button type="button" data-act="seats" data-g="roles" data-i="' + i + '" data-v="1" aria-label="More seats">+</button></div><p class="hint">Hiring more than one of the same role adds ' + fmt(C.seatRate) + "/wk per extra seat.</p></div>" +
-        '<div><span class="label">Estimated weeks to fill</span><div class="range-row"><input type="range" min="' + (lump ? C.roleMinWeeks : 1) + '" max="16" step="1" value="' + Math.max(r.weeks, lump ? C.roleMinWeeks : 1) + '" data-act="weeks" data-g="roles" data-i="' + i + '" aria-label="Estimated weeks"><output>' + plural(Math.max(r.weeks, lump ? C.roleMinWeeks : 1), "week") + "</output></div>" +
-        (r.weeks < C.roleMinWeeks && !lump ? '<p class="hint warn">We suggest at least ' + C.roleMinWeeks + " weeks to start.</p>" : "") + "</div></div>";
+    var tw = livePkgs().reduce(function (a, P) { return a + recWeekly(P); }, 0);
+    h += '<section class="card' + (R.on ? "" : " off") + '">' + head("01", "rec", "Recruiting", "Tell us how far you want us to go. Every level starts at intake; you choose where we stop. Mix levels in one scope with more than one package.", R.on, R.on ? '<span class="rate" style="font-family:var(--mono);color:var(--accent);white-space:nowrap">' + (tw ? fmt(tw) + "/wk" : "Add a role") + "</span>" : "") + '<div class="mod-body">';
+    R.list.forEach(function (P, pi) {
+      var c = recCalc(P), n = recRoles(P);
+      h += '<div class="item"><div class="item-head"><span class="label" style="margin:0;flex:1">Package ' + (pi + 1) + '</span><span class="rate">' + (n ? fmt(recWeekly(P)) + "/wk" : "Add a role") + "</span>" +
+        (R.list.length > 1 ? '<button type="button" class="btn link" data-act="premove" data-p="' + pi + '">Remove</button>' : "") + "</div>" +
+        '<div><span class="label">How far do we go?</span><div class="packs">' + C.depths.map(function (d, i) {
+          return '<button type="button" class="pack' + (i === P.depth ? " on" : "") + '" data-act="depth" data-p="' + pi + '" data-v="' + i + '"><b>' + d.name + "</b><span>" + d.stop + "</span></button>";
+        }).join("") + "</div></div>" +
+        '<div><span class="label">What you get</span><ul class="deliv">' + DELIVERABLES.map(function (it) {
+          return "<li" + (it[1] > P.depth ? ' class="x"' : "") + ">" + it[0] + "</li>";
+        }).join("") + '</ul><p class="hint">' + (n ? recVolume(P) + " " : "") + "Not every screen will be a fit, and heavier and lighter weeks are normal.</p></div>" +
+        '<div><span class="label">Roles by level</span>' + C.tiers.map(function (t, i) {
+          return '<div class="peruse" style="grid-template-columns:minmax(0,1fr) auto"><span>' + t.name + '</span><div class="qty"><button type="button" data-act="cnt" data-p="' + pi + '" data-i="' + i + '" data-v="-1" aria-label="Fewer ' + t.name + ' roles">-</button><span>' + P.counts[i] + '</span><button type="button" data-act="cnt" data-p="' + pi + '" data-i="' + i + '" data-v="1" aria-label="More ' + t.name + ' roles">+</button></div></div>';
+        }).join("") + '<p class="hint">' + (n ? plural(n, "role") + " in this package." : "Add at least one role.") + '</p>' +
+        '<input type="text" placeholder="Role titles (optional), for example Account Director, Strategist" value="' + esc(P.focus) + '" data-act="focus" data-p="' + pi + '" aria-label="Role titles" style="margin-top:10px"></div>' +
+        '<div><span class="label">Pace</span><div class="pills">' + C.pace.map(function (pc, i) { return '<button type="button" class="pill' + (i === P.pace ? " on" : "") + '" data-act="pace" data-p="' + pi + '" data-v="' + i + '">' + pc.name + "</button>"; }).join("") + '</div><p class="hint">' + C.pace[P.pace].def + "</p></div>" +
+        '<div><span class="label">Estimated weeks</span><div class="range-row"><input type="range" min="' + (lump ? C.roleMinWeeks : 1) + '" max="16" step="1" value="' + recWeeks(P) + '" data-act="weeks" data-p="' + pi + '" aria-label="Estimated weeks"><output>' + plural(recWeeks(P), "week") + "</output></div>" +
+        (P.weeks < C.roleMinWeeks && !lump ? '<p class="hint warn">We suggest at least ' + C.roleMinWeeks + " weeks to start.</p>" : "") + "</div>" +
+        '<p class="hint team-only" style="border-top:1px dashed var(--accent);padding-top:8px;color:var(--accent)">Team only: ' + (Math.round(c.hrs * 10) / 10) + " hrs/wk = " + fmt(c.raw) + (n ? " (avg " + fmt(c.raw / Math.max(c.hrs, 0.01)) + "/hr)" : "") + (n && c.raw < C.floor ? ", raised to the " + fmt(C.floor) + " floor" : "") + "</p></div>";
     });
-    h += '<button type="button" class="btn" data-act="add" data-g="roles">+ Add another role</button>' +
+    h += '<button type="button" class="btn" data-act="padd">+ Add another package</button>' +
       '<div><span class="label">How you pay</span><div class="pills">' +
       [["lump-weekly", "First " + C.roleMinWeeks + " weeks up front, then weekly"], ["lump-biweekly", "First " + C.roleMinWeeks + " weeks up front, then every 2 weeks"], ["weekly", "Weekly"], ["biweekly", "Every 2 weeks"]].map(function (o) {
-        return '<button type="button" class="pill' + (S.roles.billing === o[0] ? " on" : "") + '" data-act="billing" data-v="' + o[0] + '">' + o[1] + "</button>";
-      }).join("") + '</div><p class="hint">Same weekly rate either way. Paying the first ' + C.roleMinWeeks + " weeks as one sum just gets us started.</p></div>";
-    h += "</div></section>";
-
-    h += '<section class="card' + (S.bench.on ? "" : " off") + '">' + head("02", "bench", "Bench building", "", "Meet talent before you need them. We build a vetted bench for a set number of weeks, and every name is yours to keep.", S.bench.on) + '<div class="mod-body">';
-    S.bench.list.forEach(function (b, i) {
-      var w = searchWeekly(b, i, false) * confMult();
-      h += '<div class="item"><div class="item-head"><input type="text" placeholder="Bench focus, for example social strategists" value="' + esc(b.focus) + '" data-act="text" data-g="bench" data-i="' + i + '" aria-label="Bench focus"><span class="rate">' + fmt(w) + "/wk</span>" +
-        (S.bench.list.length > 1 ? '<button type="button" class="btn link" data-act="remove" data-g="bench" data-i="' + i + '">Remove</button>' : "") + "</div>" +
-        '<div><span class="label">Seniority</span>' + tierPills("bench", i, b.tier, "weekly") + "</div>" +
-        '<div><span class="label">Speed</span>' + speedPills("bench", i, b.speed) + "</div>" +
-        '<div><span class="label">Length of build</span><div class="range-row"><input type="range" min="1" max="12" step="1" value="' + b.weeks + '" data-act="weeks" data-g="bench" data-i="' + i + '" aria-label="Weeks"><output>' + plural(b.weeks, "week") + "</output></div></div></div>";
-    });
-    h += '<button type="button" class="btn" data-act="add" data-g="bench">+ Add another bench</button></div></section>';
-
-    h += '<section class="card' + (S.hours.on ? "" : " off") + '">' + head("03", "hours", "Hours", "", "Our time for whatever you need. Book hours every week, or buy a pack. The more hours, the lower the hourly rate.", S.hours.on) + '<div class="mod-body">' +
-      '<div><span class="label">How you want hours</span><div class="pills"><button type="button" class="pill' + (S.hours.mode === "weekly" ? " on" : "") + '" data-act="hmode" data-v="weekly">Every week</button><button type="button" class="pill' + (S.hours.mode === "pack" ? " on" : "") + '" data-act="hmode" data-v="pack">Hour pack</button></div></div>' +
-      '<div><span class="label">Seniority of the work</span>' + tierPills("hours", 0, S.hours.tier, "hourly") + "</div>" + (S.hours.mode === "pack" ?
-      '<div><span class="label">Pack</span><div class="packs">' + C.packs.map(function (p, i) {
-        var pr = p.hrs * hourly(S.hours.tier) * (1 - p.off / 100);
-        return '<button type="button" class="pack' + (i === S.hours.pack ? " on" : "") + '" data-act="pack" data-v="' + i + '"><b>' + p.hrs + " hrs</b><span>" + fmt(pr) + "</span>" + (p.off ? "<em>" + p.off + "% off</em>" : "<em>Full rate</em>") + "</button>";
-      }).join("") + "</div></div>" +
-      '<div><span class="label">How many packs</span><div class="qty"><button type="button" data-act="hqty" data-v="-1" aria-label="Fewer packs">-</button><span>' + S.hours.qty + '</span><button type="button" data-act="hqty" data-v="1" aria-label="More packs">+</button></div></div></div></section>' :
-      '<div><span class="label">Hours per week</span><div class="range-row"><input type="range" min="' + hoursMin() + '" max="' + hoursMax() + '" step="1" value="' + S.hours.hrs + '" data-act="hhrs" aria-label="Hours per week"><output>' + S.hours.hrs + ' hrs</output></div>' +
-      '<p class="hint">' + C.scale.map(function (p) { return p.hrs + "+ hrs " + (p.off ? p.off + "% off" : "full rate"); }).join(" · ") + "</p></div>" +
-      '<div><span class="label">Weeks</span><div class="qty"><button type="button" data-act="hweeks" data-v="-1" aria-label="Fewer weeks">-</button><span>' + S.hours.weeks + '</span><button type="button" data-act="hweeks" data-v="1" aria-label="More weeks">+</button></div></div></div></section>');
+        return '<button type="button" class="pill' + (R.billing === o[0] ? " on" : "") + '" data-act="billing" data-v="' + o[0] + '">' + o[1] + "</button>";
+      }).join("") + '</div><p class="hint">We suggest at least ' + C.roleMinWeeks + " weeks to start, then week to week.</p></div>" +
+      "</div></section>";
 
     var ad = S.advisory;
-    h += '<section class="card' + (ad.on ? "" : " off") + '">' + head("04", "advisory", "Advisory and embedded", "", "Hiring strategy, TA operations, change management and leadership coaching, working inside your team. Priced monthly.", ad.on) + '<div class="mod-body">' +
+    h += '<section class="card' + (ad.on ? "" : " off") + '">' + head("02", "advisory", "Advisory and embedded", "Hiring strategy, TA operations, change management and leadership coaching, working inside your team. Priced monthly.", ad.on) + '<div class="mod-body">' +
       '<div><span class="label">Embedded days per week</span><div class="pills">' +
       [0, 1, 2, 3].map(function (d) { return '<button type="button" class="pill' + (ad.days === d ? " on" : "") + '" data-act="days" data-v="' + d + '">' + (d ? plural(d, "day") + "<small>" + fmt(C.embedded[d - 1]) + "/mo</small>" : "None") + "</button>"; }).join("") + "</div></div>" +
       (ad.days ? '<div><span class="label">Months</span><div class="range-row"><input type="range" min="1" max="12" value="' + ad.months + '" data-act="amonths" aria-label="Months embedded"><output>' + plural(ad.months, "month") + "</output></div></div>" : "") +
@@ -521,15 +511,15 @@
       "</div></section>";
 
     var x = S.adhoc;
-    h += '<section class="card' + (x.on ? "" : " off") + '">' + head("05", "adhoc", "Ad hoc", "", "Pick only the steps you need. Steps are priced in hours at your seniority level. Video screens are flat per use and step down at 5 and 10.", x.on) + '<div class="mod-body">' +
-      '<div><span class="label">Seniority</span>' + tierPills("adhoc", 0, x.tier, "hourly") + "</div>" +
-      '<div class="steps">' + C.adhocSteps.map(function (s, i) {
-        return '<label class="step"><input type="checkbox" data-act="step" data-v="' + i + '"' + (x.steps[i] ? " checked" : "") + "><span>" + s[0] + '</span><span class="h">' + s[1] + ' hrs</span><span class="p">' + fmt(s[1] * hourly(x.tier)) + "</span></label>";
-      }).join("") + "</div>" +
-      '<div class="toggle-line"><div><span class="label" style="margin-bottom:4px">Weekly hours</span><p>Book a set number of hours each week for whatever steps come up.</p></div><label class="switch"><input type="checkbox" data-act="ahrsOn"' + (x.hrsOn ? " checked" : "") + ' aria-label="Weekly hours"><span></span></label></div>' +
-      (x.hrsOn ? '<div><div class="range-row"><input type="range" min="' + hoursMin() + '" max="' + hoursMax() + '" step="1" value="' + clampH(x.hrs) + '" data-act="ahrs" aria-label="Ad hoc hours per week"><output>' + clampH(x.hrs) + ' hrs</output></div><p class="hint">' + C.scale.map(function (p) { return p.hrs + "+ hrs " + (p.off ? p.off + "% off" : "full rate"); }).join(" · ") + '</p></div>' +
+    h += '<section class="card' + (x.on ? "" : " off") + '">' + head("03", "adhoc", "Ad hoc", "Add a single step, book weekly hours, or buy video screens by the piece.", x.on) + '<div class="mod-body">' +
+      '<div><span class="label">Seniority</span>' + pills("atier", C.tiers, x.tier) + "</div>" +
+      '<div><span class="label">Single steps</span><div class="steps">' + C.adhocSteps.map(function (s, i) {
+        return '<label class="step" style="grid-template-columns:22px minmax(0,1fr) 90px"><input type="checkbox" data-act="step" data-v="' + i + '"' + (x.steps[i] ? " checked" : "") + "><span>" + s[0] + '</span><span class="p">' + fmt(s[1] * hourly(x.tier)) + "</span></label>";
+      }).join("") + "</div></div>" +
+      '<div class="toggle-line"><div><span class="label" style="margin-bottom:4px">Weekly hours</span><p>Book a set number of hours each week for whatever comes up.</p></div><label class="switch"><input type="checkbox" data-act="ahrsOn"' + (x.hrsOn ? " checked" : "") + ' aria-label="Weekly hours"><span></span></label></div>' +
+      (x.hrsOn ? '<div><div class="range-row"><input type="range" min="' + hoursMin() + '" max="' + hoursMax() + '" step="1" value="' + clampH(x.hrs) + '" data-act="ahrs" aria-label="Hours per week"><output>' + clampH(x.hrs) + ' hrs</output></div><p class="hint">' + C.scale.map(function (p) { return p.hrs + "+ hrs " + (p.off ? p.off + "% off" : "full rate"); }).join(" · ") + "</p></div>" +
       '<div><span class="label">Weeks</span><div class="qty"><button type="button" data-act="aweeks" data-v="-1" aria-label="Fewer weeks">-</button><span>' + x.weeks + '</span><button type="button" data-act="aweeks" data-v="1" aria-label="More weeks">+</button></div></div>' : "") +
-      '<div><span class="label">Flat per use</span>' + C.perUse.map(function (u, i) {
+      '<div><span class="label">Video screens, per use</span>' + C.perUse.map(function (u, i) {
         return '<div class="peruse"><span>' + u.name + ' <span class="mono">' + fmt(u.price) + " each</span></span>" +
           '<div class="qty"><button type="button" data-act="pqty" data-i="' + i + '" data-v="-1" aria-label="Fewer">-</button><span>' + x.qty[i] + '</span><button type="button" data-act="pqty" data-i="' + i + '" data-v="1" aria-label="More">+</button></div><span class="p">' + fmt(perUsePrice(i, x.qty[i])) + "</span></div>";
       }).join("") + '<p class="hint">5-pack ' + C.pack5Off + "% off, 10-pack " + C.pack10Off + "% off, applied automatically.</p></div></div></section>";
@@ -540,18 +530,13 @@
   function billingLines(r) {
     var lines = [];
     r.groups.forEach(function (g) {
-      if (g.key === "roles") {
-        var b = S.roles.billing, m = C.roleMinWeeks;
+      if (g.key === "rec") {
+        var b = S.rec.billing, m = C.roleMinWeeks;
         if (b.indexOf("lump") === 0) {
-          lines.push(["Roles, first " + m + " weeks (on signing)", fmt(g.weekly * m)]);
-          lines.push(["Then, until filled", b === "lump-weekly" ? fmt(g.weekly) + "/wk" : fmt(g.weekly * 2) + " every 2 wks"]);
-        } else lines.push(["Roles, until filled", b === "weekly" ? fmt(g.weekly) + "/wk" : fmt(g.weekly * 2) + " every 2 wks"]);
+          lines.push(["Recruiting, first " + m + " weeks (on signing)", fmt(g.weekly * m)]);
+          lines.push(["Then", b === "lump-weekly" ? fmt(g.weekly) + "/wk" : fmt(g.weekly * 2) + " every 2 wks"]);
+        } else lines.push(["Recruiting", b === "weekly" ? fmt(g.weekly) + "/wk" : fmt(g.weekly * 2) + " every 2 wks"]);
       }
-      if (g.key === "bench") {
-        var maxW = Math.max.apply(null, S.bench.list.map(function (b) { return b.weeks; }));
-        lines.push(["Bench", maxW >= 3 ? "3 payments of " + fmt(g.total / 3) : fmt(g.total) + " on signing"]);
-      }
-      if (g.key === "hours") lines.push(["Hours", S.hours.mode === "pack" ? fmt(g.total) + " on signing" : fmt(g.weekly) + "/wk for " + plural(S.hours.weeks, "week")]);
       if (g.key === "advisory") {
         var mo = (S.advisory.days ? C.embedded[S.advisory.days - 1] : 0) + (S.advisory.coaching ? C.coaching : 0);
         lines.push(["Advisory", fmt(mo) + "/mo in advance"]);
@@ -560,13 +545,13 @@
     });
     return lines;
   }
-
   function termsLines(r) {
     var t = $("payTerms").value;
     if (t === "section" || !r.groups.length) return null;
     if (t === "third") { var a = Math.round(r.total / 3); return [["One third on signing", fmt(a)], ["One third at the midpoint", fmt(a)], ["Balance at the end", fmt(r.total - a * 2)]]; }
     return [[t === "weekly" ? "Billed weekly for work done" : "Billed every two weeks for work done", "up to " + fmt(r.total)]];
   }
+
   function renderSummary() {
     var r = calc(), h = "";
     $("confPctLabel").textContent = C.confidentialPct;
@@ -581,54 +566,49 @@
       '<div class="ledger-row total"><span>Estimated total</span><span>' + fmt(r.total) + "</span></div>";
     var bl = termsLines(r) || billingLines(r);
     $("billing").innerHTML = bl.length ? bl.map(function (l) { return "<div><span>" + l[0] + "</span><span>" + l[1] + "</span></div>"; }).join("") : '<p class="empty">Nothing selected yet.</p>';
+    var tw = livePkgs().reduce(function (a, P) { return a + recWeekly(P); }, 0), hd = document.querySelector('#modules .mod-head .rate'); if (hd) hd.textContent = tw ? fmt(tw) + "/wk" : "Add a role";
     if (isTeam) renderSplitCards();
   }
-
   function renderAll() { renderModules(); renderSummary(); }
 
   /* ---------- events ---------- */
-  function listFor(g) { return g === "roles" ? S.roles.list : g === "bench" ? S.bench.list : null; }
   $("modules").addEventListener("click", function (e) {
     var t = e.target.closest("[data-act]"); if (!t || t.tagName === "INPUT") return;
-    var a = t.dataset.act, g = t.dataset.g, i = +t.dataset.i, v = t.dataset.v;
-    if (a === "tier") { if (listFor(g)) listFor(g)[i].tier = +v; else S[g].tier = +v; }
-    else if (a === "speed") listFor(g)[i].speed = +v;
-    else if (a === "seats") { var r = S.roles.list[i]; r.seats = Math.max(0, r.seats + (+v)); }
-    else if (a === "add") listFor(g).push(g === "roles" ? newRole() : newBench());
-    else if (a === "remove") listFor(g).splice(i, 1);
-    else if (a === "billing") S.roles.billing = v;
-    else if (a === "hmode") S.hours.mode = v;
-    else if (a === "pack") S.hours.pack = +v;
-    else if (a === "hqty") S.hours.qty = Math.max(1, S.hours.qty + (+v));
-    else if (a === "aweeks") S.adhoc.weeks = Math.max(1, S.adhoc.weeks + (+v));
-    else if (a === "hweeks") S.hours.weeks = Math.max(1, S.hours.weeks + (+v));
+    var a = t.dataset.act, i = +t.dataset.i, v = t.dataset.v, P = S.rec.list[+t.dataset.p];
+    if (a === "depth") P.depth = +v;
+    else if (a === "cnt") P.counts[i] = Math.max(0, P.counts[i] + (+v));
+    else if (a === "pace") P.pace = +v;
+    else if (a === "padd") S.rec.list.push(newPkg());
+    else if (a === "premove") S.rec.list.splice(+t.dataset.p, 1);
+    else if (a === "billing") S.rec.billing = v;
     else if (a === "days") S.advisory.days = +v;
+    else if (a === "atier") S.adhoc.tier = +v;
+    else if (a === "aweeks") S.adhoc.weeks = Math.max(1, S.adhoc.weeks + (+v));
     else if (a === "pqty") S.adhoc.qty[i] = Math.max(0, S.adhoc.qty[i] + (+v));
     else return;
     renderAll();
   });
   $("modules").addEventListener("change", function (e) {
-    var t = e.target, a = t.dataset.act, g = t.dataset.g;
-    if (a === "mod") S[g].on = t.checked;
+    var t = e.target, a = t.dataset.act;
+    if (a === "mod") S[t.dataset.g].on = t.checked;
     else if (a === "coach") S.advisory.coaching = t.checked;
     else if (a === "ahrsOn") S.adhoc.hrsOn = t.checked;
     else if (a === "step") S.adhoc.steps[+t.dataset.v] = t.checked;
+    else if (t.type === "range") { renderModules(); return; }
     else return;
     renderAll();
   });
   $("modules").addEventListener("input", function (e) {
-    var t = e.target, a = t.dataset.act, g = t.dataset.g, i = +t.dataset.i;
-    if (a === "text") { listFor(g)[i][g === "roles" ? "title" : "focus"] = t.value; renderSummary(); return; }
-    if (a === "ahrs") { S.adhoc.hrs = +t.value; t.parentNode.querySelector("output").textContent = t.value + " hrs"; renderSummary(); return; }
-    if (a === "hhrs") { S.hours.hrs = +t.value; t.parentNode.querySelector("output").textContent = t.value + " hrs"; renderSummary(); return; }
-    if (a === "weeks") listFor(g)[i].weeks = +t.value;
-    else if (a === "amonths") S.advisory.months = +t.value;
-    else if (a === "cmonths") S.advisory.coachMonths = +t.value;
+    var t = e.target, a = t.dataset.act, o = t.parentNode.querySelector("output");
+    var P = S.rec.list[+t.dataset.p];
+    if (a === "focus") { P.focus = t.value; return; }
+    if (a === "weeks") { P.weeks = +t.value; if (o) o.textContent = plural(+t.value, "week"); }
+    else if (a === "amonths") { S.advisory.months = +t.value; if (o) o.textContent = plural(+t.value, "month"); }
+    else if (a === "cmonths") { S.advisory.coachMonths = +t.value; if (o) o.textContent = plural(+t.value, "month"); }
+    else if (a === "ahrs") { S.adhoc.hrs = +t.value; if (o) o.textContent = t.value + " hrs"; }
     else return;
-    var o = t.parentNode.querySelector("output"); if (o) o.textContent = plural(+t.value, a === "weeks" ? "week" : "month");
     renderSummary();
   });
-  $("modules").addEventListener("change", function (e) { if (e.target.type === "range") renderModules(); });
   $("confidential").addEventListener("change", function (e) { S.confidential = e.target.checked; renderAll(); });
   $("discVal").addEventListener("input", renderSummary);
   $("discType").addEventListener("change", renderSummary);
@@ -641,7 +621,7 @@
 
   $("genBtn").addEventListener("click", function () {
     var r = calc();
-    if (!r.groups.length) { alertDoc("<p>Turn on at least one way to work with us before generating an agreement.</p>"); return; }
+    if (!r.groups.length) { showDoc("<p>Turn on at least one way to work with us before generating an agreement.</p>"); return; }
     var ce = esc($("clientEntity").value.trim() || "[Client Legal Entity]"), cs = esc($("clientState").value.trim() || "[State of Formation]");
     var cn = esc($("clientSigner").value.trim() || "[Signer Name]"), ct = esc($("clientTitle").value.trim() || "[Title]");
     var ours = esc($("ourSigner").value);
@@ -649,53 +629,48 @@
     var has = {}; r.groups.forEach(function (g) { has[g.key] = g; });
 
     var longest = 0;
-    if (has.roles) S.roles.list.forEach(function (x) { longest = Math.max(longest, x.weeks); });
-    if (has.bench) S.bench.list.forEach(function (x) { longest = Math.max(longest, x.weeks); });
+    if (has.rec) livePkgs().forEach(function (P) { longest = Math.max(longest, recWeeks(P)); });
     if (has.advisory) longest = Math.max(longest, (S.advisory.days ? S.advisory.months : 0) * 4.33, (S.advisory.coaching ? S.advisory.coachMonths : 0) * 4.33);
+    if (has.adhoc && S.adhoc.hrsOn) longest = Math.max(longest, S.adhoc.weeks);
     var notice = longest <= 2 ? 3 : longest <= 4 ? 7 : 14;
 
     var svc = [];
-    if (has.roles) svc.push("<p><strong>Roles.</strong> Recruiting for the " + plural(S.roles.list.length, "role") + " in Schedule A: proactive sourcing and outreach, questionnaire vetting and screening, submitted to Client on a rolling basis. Roles are billed weekly until filled or until this Agreement ends. Long Lead suggests a minimum of " + C.roleMinWeeks + " weeks per role.</p>");
-    if (has.bench) svc.push("<p><strong>Bench building.</strong> Building a pre-vetted bench of candidates for the focus areas and lengths in Schedule A, delivered to Client on a rolling basis.</p>");
-    if (has.hours) svc.push(S.hours.mode === "pack" ? "<p><strong>Hours.</strong> A block of " + (C.packs[S.hours.pack].hrs * S.hours.qty) + " hours of recruiting, talent strategy or operations support, used as Client directs during the Term.</p>" : "<p><strong>Hours.</strong> " + S.hours.hrs + " hours a week for " + plural(S.hours.weeks, "week") + " of recruiting, talent strategy or operations support, directed by Client each week.</p>");
+    if (has.rec) livePkgs().forEach(function (P, pi) {
+      var d = C.depths[P.depth], multi = livePkgs().length > 1;
+      svc.push("<p><strong>Recruiting" + (multi ? ", package " + (pi + 1) : "") + ": " + d.name + ".</strong> For " + plural(recRoles(P), "role") + ": " + recMix(P) + (P.focus ? " (" + esc(P.focus) + ")" : "") + ", " + C.pace[P.pace].name.toLowerCase() + " pace, estimated " + plural(recWeeks(P), "week") + ". Long Lead will deliver:</p><ul>" +
+        DELIVERABLES.filter(function (it) { return it[1] <= P.depth; }).map(function (it) { return "<li>" + it[0] + "</li>"; }).join("") + "</ul>" +
+        "<p>" + recVolume(P) + " Not every screen will be a fit, and heavier and lighter weeks are normal.</p>");
+    });
+    if (has.rec) svc.push("<p>Once a candidate moves forward, Client owns next steps unless they are listed above.</p>");
     if (has.advisory) svc.push("<p><strong>Advisory and embedded.</strong> Hiring strategy, talent acquisition operations, change management and/or leadership coaching delivered by The Inventory as described in Schedule A.</p>");
     if (has.adhoc) svc.push("<p><strong>Ad hoc.</strong> The individual steps, weekly hours and per-use screens listed in Schedule A.</p>");
 
     var pay = [];
-    if (has.roles) {
-      var b = S.roles.billing, wk = has.roles.weekly, m = C.roleMinWeeks;
+    if (has.rec) {
+      var b = S.rec.billing, wk = has.rec.weekly, m = C.roleMinWeeks;
       if (b.indexOf("lump") === 0) {
-        pay.push(["Roles, first " + m + " weeks", fmt(wk * m), "On execution of this Agreement"]);
-        pay.push(["Roles, ongoing", b === "lump-weekly" ? fmt(wk) + " per week" : fmt(wk * 2) + " every two weeks", "In advance, from week " + (m + 1) + " until each role is filled or this Agreement ends"]);
-      } else pay.push(["Roles", b === "weekly" ? fmt(wk) + " per week" : fmt(wk * 2) + " every two weeks", "In advance, from the start date until each role is filled or this Agreement ends"]);
+        pay.push(["Recruiting, first " + m + " weeks", fmt(wk * m), "On execution of this Agreement"]);
+        pay.push(["Recruiting, ongoing", b === "lump-weekly" ? fmt(wk) + " per week" : fmt(wk * 2) + " every two weeks", "In advance, from week " + (m + 1) + " until this Agreement ends"]);
+      } else pay.push(["Recruiting", b === "weekly" ? fmt(wk) + " per week" : fmt(wk * 2) + " every two weeks", "In advance, from the start date until this Agreement ends"]);
     }
-    if (has.bench) {
-      var bw = Math.max.apply(null, S.bench.list.map(function (x) { return x.weeks; }));
-      if (bw >= 3) {
-        var third = Math.round(has.bench.total / 3);
-        pay.push(["Bench, initial (1/3)", fmt(third), "On execution of this Agreement"]);
-        pay.push(["Bench, midpoint (1/3)", fmt(third), "Around " + fmtDate(addWeeks(start, Math.floor(bw / 2)))]);
-        pay.push(["Bench, final (1/3)", fmt(has.bench.total - third * 2), "Around " + fmtDate(addWeeks(start, bw))]);
-      } else pay.push(["Bench", fmt(has.bench.total), "On execution of this Agreement"]);
-    }
-    if (has.hours) pay.push(S.hours.mode === "pack" ? ["Hours", fmt(has.hours.total), "On execution of this Agreement"] : ["Hours", fmt(has.hours.weekly) + " per week", "Weekly in advance for " + plural(S.hours.weeks, "week")]);
     if (has.advisory) {
       if (S.advisory.days) pay.push(["Embedded", fmt(C.embedded[S.advisory.days - 1]) + " per month", "Monthly in advance for " + plural(S.advisory.months, "month")]);
       if (S.advisory.coaching) pay.push(["Leadership coaching", fmt(C.coaching) + " per month", "Monthly in advance for " + plural(S.advisory.coachMonths, "month")]);
     }
     if (has.adhoc) pay.push(["Ad hoc", fmt(has.adhoc.total), "On execution of this Agreement"]);
     if (r.discount > 0) pay.push(["Client discount", "-" + fmt(r.discount), "Applied to the first invoice"]);
+
     var terms = $("payTerms").value, span = Math.max(longest, 1), payIntro;
     if (terms === "third") {
       var t1 = Math.round(r.total / 3);
       pay = [["Initial (1/3)", fmt(t1), "On execution of this Agreement"],
         ["Midpoint (1/3)", fmt(t1), longest >= 2 ? "Around " + fmtDate(addWeeks(start, span / 2)) : "At the midpoint of the work"],
         ["Final (balance)", fmt(r.total - t1 * 2), longest >= 2 ? "Around " + fmtDate(addWeeks(start, span)) : "When the work is complete"]];
-      payIntro = "One third of the estimated total is invoiced on execution, one third at the midpoint and the balance at the end. Services begin once the first invoice is paid. Roles that run past their estimated weeks are billed weekly after that.";
+      payIntro = "One third of the estimated total is invoiced on execution, one third at the midpoint and the balance at the end. Services begin once the first invoice is paid. Recruiting that runs past the estimated weeks is billed weekly after that.";
     } else if (terms === "biweekly" || terms === "weekly") {
       var per = terms === "weekly" ? "week" : "two weeks";
       pay = [["Services performed", "As worked, estimated at " + fmt(r.total) + " in total", "Every " + per + " in arrears"]];
-      payIntro = "Fees are invoiced every " + per + " for the services performed in that period, based on the rates in Schedule A. Nothing is due before work begins.";
+      payIntro = "Fees are invoiced every " + per + " for the services performed in that period, based on Schedule A. Nothing is due before work begins.";
     } else payIntro = "Fees are invoiced as shown below. Services begin once the first invoice is paid.";
     var note = $("payNote").value.trim();
 
@@ -703,7 +678,7 @@
     r.groups.forEach(function (g) {
       sched += "<tr><th colspan=\"2\">" + g.name + "</th></tr>" + g.rows.map(function (row) { return "<tr><td>" + esc(row[0]) + "</td><td>" + fmt(row[1]) + "</td></tr>"; }).join("");
     });
-    if (S.confidential) sched += "<tr><td>Confidential search premium (" + C.confidentialPct + "% on weekly rates)</td><td>Included above</td></tr>";
+    if (S.confidential) sched += "<tr><td>Confidential search premium (" + C.confidentialPct + "% on recruiting)</td><td>Included above</td></tr>";
     if (r.discount > 0) sched += "<tr><td>Client discount</td><td>-" + fmt(r.discount) + "</td></tr>";
     sched += "<tr><th>Estimated total</th><th>" + fmt(r.total) + "</th></tr>";
 
@@ -713,8 +688,8 @@
       "<h4>1. Services</h4>" + svc.join("") +
       "<p><strong>Best-efforts engagement.</strong> Long Lead does not guarantee any particular number of candidates, interviews, introductions or hires. Fees are earned for the services rendered, not contingent on any placement.</p>" +
       "<p><strong>No placement fee.</strong> There is no placement, contingency or success fee. Client may hire, not hire or engage any candidate at its sole discretion with no additional fee owed.</p>" +
-      "<h4>2. Term</h4><p>Services begin on " + fmtDate(start) + ". Fixed-length services run for the lengths in Schedule A. Roles continue until filled or until either Party ends this Agreement under Section 4.</p>" +
-      "<h4>3. Fees and payment</h4><p>Fees are set out in Schedule A. The estimated total is " + fmt(r.total) + "; amounts billed until a role is filled are estimates and the final amount depends on the weeks worked. Invoices are due on receipt. " + payIntro + "</p>" + (note ? "<p><strong>Additional payment terms.</strong> " + esc(note) + "</p>" : "") +
+      "<h4>2. Term</h4><p>Services begin on " + fmtDate(start) + ". Recruiting runs for the estimated weeks in Section 1 and continues week to week until either Party ends this Agreement under Section 4.</p>" +
+      "<h4>3. Fees and payment</h4><p>Fees are set out in Schedule A. The estimated total is " + fmt(r.total) + ". Invoices are due on receipt. " + payIntro + "</p>" + (note ? "<p><strong>Additional payment terms.</strong> " + esc(note) + "</p>" : "") +
       "<table><tr><th>Item</th><th>Amount</th><th>Invoiced</th></tr>" + pay.map(function (p) { return "<tr><td>" + p[0] + "</td><td>" + p[1] + "</td><td>" + p[2] + "</td></tr>"; }).join("") + "</table>" +
       "<p>Additional per-use screens beyond Schedule A are billed as used. Late amounts accrue interest at 1.5% per month or the maximum permitted by law, whichever is less.</p>" +
       "<h4>4. Termination</h4><p>Either Party may end this Agreement on " + notice + " days&rsquo; written notice. Client pays for services performed and fees earned through the end date, including any invoice already issued. Fees paid for periods not yet worked are refunded pro rata. Sections 5 through 8 survive.</p>" +
@@ -727,10 +702,10 @@
       "<div><strong>" + ce + "</strong><div class=\"sigline\">Signature</div><div class=\"sigline\">" + cn + ", " + ct + "</div><div class=\"sigline\">Date</div></div></div>" +
       "<p class=\"fine\">Generated by the Scope Builder. Have counsel review before use.</p>" +
       "<button class=\"btn primary no-print\" type=\"button\" id=\"printBtn\" style=\"margin-top:16px\">Print or save as PDF</button>";
-    alertDoc(html);
+    showDoc(html);
     $("printBtn").addEventListener("click", function () { window.print(); });
   });
-  function alertDoc(html) { var d = $("doc"); d.innerHTML = html; d.classList.add("show"); d.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  function showDoc(html) { var d = $("doc"); d.innerHTML = html; d.classList.add("show"); d.scrollIntoView({ behavior: "smooth", block: "start" }); }
 
   $("resetAll").addEventListener("click", function () {
     S = freshState(); $("confidential").checked = false; $("discVal").value = ""; $("discType").value = "pct";
@@ -747,15 +722,15 @@
   function getPath(p) { return p.split(".").reduce(function (o, k) { return o[k]; }, C); }
   function setPath(p, v) { var k = p.split("."), o = C; for (var i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = v; }
   function renderSettings() {
-    var h = '<fieldset><legend>Hourly</legend>' + setInput("Base hourly rate ($)", "hourlyBase") +
+    var h = '<fieldset><legend>Hourly rate</legend>' + setInput("Base hourly rate ($)", "hourlyBase") +
       C.tiers.map(function (t, i) { return setInput(t.name + " multiplier", "tiers." + i + ".mult", 0.05); }).join("") + "</fieldset>";
-    h += '<fieldset><legend>Weekly role and bench rates</legend>' + C.tiers.map(function (t, i) { return setInput(t.name, "tiers." + i + ".weekly", 50); }).join("") +
-      setInput("Extra seat ($/wk)", "seatRate", 50) + setInput("Each additional role or bench (% off)", "extraSearchPct") + setInput("Suggested role minimum (weeks)", "roleMinWeeks") + "</fieldset>";
-    h += '<fieldset><legend>Speed and confidential</legend>' + C.speed.map(function (s, i) { return setInput(s.name + " (+$/wk)", "speed." + i + ".amt", 50); }).join("") + setInput("Confidential (%)", "confidentialPct") + "</fieldset>";
-    h += '<fieldset><legend>Weekly hours scale</legend>' + C.scale.map(function (p, i) { return setInput((i ? "Step " + i + " starts at (hrs/wk)" : "Minimum (hrs/wk)"), "scale." + i + ".hrs") + setInput((i ? "Step " + i : "Minimum") + " % off", "scale." + i + ".off"); }).join("") + "</fieldset>";
-    h += '<fieldset><legend>Hour packs</legend>' + C.packs.map(function (p, i) { return setInput("Pack " + (i + 1) + " hours", "packs." + i + ".hrs") + setInput("Pack " + (i + 1) + " % off", "packs." + i + ".off"); }).join("") + "</fieldset>";
+    h += '<fieldset><legend>Hours per role per week</legend>' + C.depths.map(function (d, i) { return setInput(d.name, "depths." + i + ".hrs", 0.5); }).join("") +
+      setInput("Each additional role (% off)", "extraRolePct") + C.pace.map(function (p, i) { return setInput(p.name + " pace multiplier", "pace." + i + ".mult", 0.05); }).join("") + "</fieldset>";
+    h += '<fieldset><legend>Volume shown to client (per role per week)</legend>' + C.depths.map(function (d, i) { return setInput(d.name + " low", "depths." + i + ".low") + setInput(d.name + " high", "depths." + i + ".high"); }).join("") + "</fieldset>";
+    h += '<fieldset><legend>Floors and terms</legend>' + setInput("Weekly floor ($)", "floor", 50) + setInput("Confidential (%)", "confidentialPct") + setInput("Suggested minimum (weeks)", "roleMinWeeks") + "</fieldset>";
     h += '<fieldset><legend>Advisory</legend>' + C.embedded.map(function (v, i) { return setInput("Embedded " + plural(i + 1, "day") + "/wk ($/mo)", "embedded." + i, 500); }).join("") + setInput("Coaching ($/mo)", "coaching", 100) + "</fieldset>";
     h += '<fieldset><legend>Ad hoc</legend>' + C.adhocSteps.map(function (s, i) { return setInput(s[0] + " (hrs)", "adhocSteps." + i + ".1", 0.5); }).join("") +
+      C.scale.map(function (p, i) { return setInput((i ? "Weekly hours step " + i + " starts at" : "Weekly hours minimum"), "scale." + i + ".hrs") + setInput((i ? "Step " + i : "Minimum") + " % off", "scale." + i + ".off"); }).join("") +
       C.perUse.map(function (u, i) { return setInput(u.name + " ($)", "perUse." + i + ".price", 5); }).join("") + setInput("5-pack % off", "pack5Off") + setInput("10-pack % off", "pack10Off") + "</fieldset>";
     $("setGrid").innerHTML = h;
   }
@@ -784,16 +759,12 @@
   /* ---------- team: partner split ---------- */
   var LL = "Long Lead", TI = "The Inventory", SPLIT = "50/50 split", OUT = "Outsourced", HOUSE = "House";
   var PARTIES = [LL, TI, OUT, HOUSE], OWN = [LL, TI, SPLIT, OUT, HOUSE];
-  var TASK = [
-    ["Lead generation and intro", 10, TI], ["Discovery, proposal and close", 5, TI], ["Kickoff and intake", 5, LL], ["Calibration", 5, LL],
-    ["Sourcing", 20, OUT], ["Questionnaire vetting", 10, OUT], ["Video screening", 15, LL], ["Submission and bench delivery", 10, LL],
-    ["Account management and renewal", 10, TI], ["House: overhead, BD, discretionary", 10, HOUSE]
-  ];
   var MODELS = [
-    { key: "hours", name: "Hours", rows: [["Lead generation and intro", 10, TI], ["Hours delivered", 80, LL], ["House: overhead, BD, discretionary", 10, HOUSE]] },
-    { key: "roles", name: "Roles", rows: TASK },
-    { key: "bench", name: "Bench", rows: TASK },
-    { key: "advisory", name: "Advisory / embedded", rows: [
+    { key: "rec", name: "Recruiting", rows: [
+      ["Lead generation and intro", 10, TI], ["Discovery, proposal and close", 5, TI], ["Kickoff and intake", 5, LL], ["Calibration", 5, LL],
+      ["Sourcing", 20, OUT], ["Questionnaire vetting", 10, OUT], ["Video screening", 15, LL], ["Submission and bench delivery", 10, LL],
+      ["Account management and renewal", 10, TI], ["House: overhead, BD, discretionary", 10, HOUSE]] },
+    { key: "advisory", name: "Advisory and embedded", rows: [
       ["Lead generation and intro", 10, TI], ["Discovery and needs assessment", 5, TI], ["Proposal, pricing and close", 5, TI], ["Kickoff and intake", 5, LL],
       ["Hiring strategy and process design", 10, LL], ["Hiring manager and interviewer coaching", 10, LL], ["Embedded support", 15, LL], ["Execution support", 25, OUT],
       ["Reporting, recaps, renewal and expansion", 5, TI], ["House: overhead, BD, discretionary", 10, HOUSE]] },
@@ -804,7 +775,7 @@
       ["Questionnaire vetting", 5, LL, false], ["Video screening", 5, LL, false], ["Submission and bench delivery", 5, LL, false],
       ["Reporting and recaps", 5, LL, false], ["Account management, renewal and expansion", 5, TI, false], ["House: overhead, BD, discretionary", 10, HOUSE, true]] }
   ];
-  var spModel = 1;
+  var spModel = 0;
   var spState = MODELS.map(function (m) { return m.rows.map(function (r) { return r.slice(); }); });
   function isOn(r) { return r[3] !== false; }
   function pf(n) { return (Math.round(n * 10) / 10) + "%"; }
@@ -856,6 +827,7 @@
   }
 
   renderAll();
+  if (isTeam) { useScopeFee(); renderSplitCards(); }
 })();
 </script>
 </body>
