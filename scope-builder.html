@@ -483,7 +483,7 @@
         }).join("") + "</div></div>" +
         '<div><span class="label">What you get</span><ul class="deliv">' + DELIVERABLES.map(function (it) {
           return "<li" + (it[1] > P.depth ? ' class="x"' : "") + ">" + it[0] + "</li>";
-        }).join("") + '</ul></div>" +
+        }).join("") + '</ul></div>' +
         '<div><span class="label">Roles by level</span>' + C.tiers.map(function (t, i) {
           return '<div class="peruse" style="grid-template-columns:minmax(0,1fr) auto"><span>' + t.name + '</span><div class="qty"><button type="button" data-act="cnt" data-p="' + pi + '" data-i="' + i + '" data-v="-1" aria-label="Fewer ' + t.name + ' roles">-</button><span>' + P.counts[i] + '</span><button type="button" data-act="cnt" data-p="' + pi + '" data-i="' + i + '" data-v="1" aria-label="More ' + t.name + ' roles">+</button></div></div>';
         }).join("") + '<p class="hint">' + (n ? plural(n, "role") + " in this package." : "Add at least one role.") + '</p>' +
