@@ -272,14 +272,9 @@
   </section>
 
   <section class="card team-only no-print" id="settings" style="margin-top:24px">
-    <div class="mod-head"><div><p class="eyebrow">Team only</p><h2>Settings</h2><p>Hours and rates behind the prices. Clients never see this. Rates for this browser. Changes save here automatically. To make them the default for every client, use Export and send the code to update the file.</p></div></div>
+    <div class="mod-head"><div><p class="eyebrow">Team only</p><h2>Settings</h2><p>Hours and rates behind the prices. Clients never see this. Change a number and the prices update. Your changes stay in this browser.</p></div></div>
     <div class="set-grid" id="setGrid"></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
-      <button class="btn" type="button" id="exportBtn">Export settings</button>
-      <button class="btn" type="button" id="importBtn">Import settings</button>
-      <button class="btn link" type="button" id="defaultsBtn">Restore file defaults</button>
-    </div>
-    <textarea id="setIO" style="margin-top:10px;display:none" aria-label="Settings code"></textarea>
+
   </section>
 
   <section class="card team-only no-print" id="split" style="margin-top:24px">
@@ -737,14 +732,6 @@
       if (e.target.dataset.pct) v = 1 + v / 100;
       setPath(p, v); saveC(); renderAll();
     });
-    $("exportBtn").addEventListener("click", function () { var t = $("setIO"); t.style.display = "block"; t.value = JSON.stringify(C, null, 2); t.select(); });
-    $("importBtn").addEventListener("click", function () {
-      var t = $("setIO");
-      if (t.style.display === "none" || !t.value.trim()) { t.style.display = "block"; t.value = ""; t.placeholder = "Paste exported settings here, then click Import settings again."; t.focus(); return; }
-      try { C = Object.assign(clone(DEFAULTS), JSON.parse(t.value)); saveC(); renderSettings(); renderAll(); t.value = ""; t.style.display = "none"; }
-      catch (err) { t.value = "That code didn't read correctly. Paste the full exported settings."; }
-    });
-    $("defaultsBtn").addEventListener("click", function () { C = clone(DEFAULTS); try { localStorage.removeItem(STORE); } catch (e) {} renderSettings(); renderAll(); });
     $("shareBtn").addEventListener("click", function () {
       var on = document.body.classList.toggle("screenshare");
       this.textContent = on ? "Team view" : "Client view";
