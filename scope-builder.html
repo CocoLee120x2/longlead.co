@@ -231,7 +231,7 @@
 
     <aside class="summary" aria-live="polite">
       <section class="card">
-        <p class="eyebrow">Your scope</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="eyebrow">Your scope</p><button class="btn" type="button" id="resetTop">Reset</button></div>
         <div id="ledger" style="margin-top:8px"></div>
         <div class="discount">
           <div><span class="label" style="margin:0">Client discount</span><p>Applied to the total.</p></div>
@@ -707,6 +707,7 @@
   });
   function showDoc(html) { var d = $("doc"); d.innerHTML = html; d.classList.add("show"); d.scrollIntoView({ behavior: "smooth", block: "start" }); }
 
+  $("resetTop").addEventListener("click", function () { $("resetAll").click(); window.scrollTo({ top: 0, behavior: "smooth" }); });
   $("resetAll").addEventListener("click", function () {
     S = freshState(); $("confidential").checked = false; $("discVal").value = ""; $("discType").value = "pct";
     ["clientEntity", "clientState", "clientSigner", "clientTitle"].forEach(function (id) { $(id).value = ""; });
