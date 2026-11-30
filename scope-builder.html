@@ -724,14 +724,9 @@
   function renderSettings() {
     var h = '<fieldset><legend>Hourly rate</legend>' + setInput("Base hourly rate ($)", "hourlyBase") +
       C.tiers.map(function (t, i) { return setInput(t.name + " multiplier", "tiers." + i + ".mult", 0.05); }).join("") + "</fieldset>";
-    h += '<fieldset><legend>Hours per role per week</legend>' + C.depths.map(function (d, i) { return setInput(d.name, "depths." + i + ".hrs", 0.5); }).join("") +
-      setInput("Each additional role (% off)", "extraRolePct") + C.pace.map(function (p, i) { return setInput(p.name + " pace multiplier", "pace." + i + ".mult", 0.05); }).join("") + "</fieldset>";
-    h += '<fieldset><legend>Volume shown to client (per role per week)</legend>' + C.depths.map(function (d, i) { return setInput(d.name + " low", "depths." + i + ".low") + setInput(d.name + " high", "depths." + i + ".high"); }).join("") + "</fieldset>";
-    h += '<fieldset><legend>Floors and terms</legend>' + setInput("Weekly floor ($)", "floor", 50) + setInput("Confidential (%)", "confidentialPct") + setInput("Suggested minimum (weeks)", "roleMinWeeks") + "</fieldset>";
+    h += '<fieldset><legend>Recruiting</legend>' + C.depths.map(function (d, i) { return setInput(d.name + " (hrs per role per week)", "depths." + i + ".hrs", 0.5); }).join("") +
+      setInput("Each additional role (% off)", "extraRolePct") + setInput("Weekly floor ($)", "floor", 50) + "</fieldset>";
     h += '<fieldset><legend>Advisory</legend>' + C.embedded.map(function (v, i) { return setInput("Embedded " + plural(i + 1, "day") + "/wk ($/mo)", "embedded." + i, 500); }).join("") + setInput("Coaching ($/mo)", "coaching", 100) + "</fieldset>";
-    h += '<fieldset><legend>Ad hoc</legend>' + C.adhocSteps.map(function (s, i) { return setInput(s[0] + " (hrs)", "adhocSteps." + i + ".1", 0.5); }).join("") +
-      C.scale.map(function (p, i) { return setInput((i ? "Weekly hours step " + i + " starts at" : "Weekly hours minimum"), "scale." + i + ".hrs") + setInput((i ? "Step " + i : "Minimum") + " % off", "scale." + i + ".off"); }).join("") +
-      C.perUse.map(function (u, i) { return setInput(u.name + " ($)", "perUse." + i + ".price", 5); }).join("") + setInput("5-pack % off", "pack5Off") + setInput("10-pack % off", "pack10Off") + "</fieldset>";
     $("setGrid").innerHTML = h;
   }
   if (isTeam) {
