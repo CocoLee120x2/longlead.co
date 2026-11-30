@@ -421,9 +421,8 @@
   }
   function recWeekly(P) { return recCalc(P).base * confMult(); }
   function recVolume(P) {
-    var d = C.depths[P.depth], m = recRoles(P) * C.pace[P.pace].mult;
-    var lo = Math.max(1, Math.round(d.low * m)), hi = Math.max(lo, Math.round(d.high * m));
-    return "Typically " + lo + " to " + hi + " " + d.unit + " a week across these roles.";
+    var d = C.depths[P.depth];
+    return "Typically " + d.low + " to " + d.high + " " + d.unit + " per role, per week.";
   }
   function livePkgs() { return S.rec.list.filter(function (P) { return recRoles(P) > 0; }); }
 
