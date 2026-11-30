@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>Scope Builder | The Inventory, powered by Long Lead</title>
 <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'&gt;&lt;g fill='%2316202B'&gt;&lt;circle cx='8' cy='32' r='4'/&gt;&lt;circle cx='21' cy='32' r='4'/&gt;&lt;circle cx='34' cy='32' r='4'/&gt;&lt;/g&gt;&lt;rect x='45' y='24' width='16' height='16' rx='2' fill='%231F6B5B'/&gt;&lt;/svg&gt;">
 <style>
@@ -342,7 +343,7 @@
   var TEAM_KEY = "inventory";
   var STORE = "ll-scope-settings-v1";
   var params = new URLSearchParams(location.search);
-  var isTeam = params.get("team") === TEAM_KEY;
+  var isTeam = params.get("view") !== "client";
   if (isTeam) document.body.classList.add("team");
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
