@@ -483,7 +483,7 @@
         }).join("") + "</div></div>" +
         '<div><span class="label">What you get</span><ul class="deliv">' + DELIVERABLES.map(function (it) {
           return "<li" + (it[1] > P.depth ? ' class="x"' : "") + ">" + it[0] + "</li>";
-        }).join("") + '</ul><p class="hint">' + (n ? recVolume(P) + " " : "") + "Not every screen will be a fit, and heavier and lighter weeks are normal.</p></div>" +
+        }).join("") + '</ul></div>" +
         '<div><span class="label">Roles by level</span>' + C.tiers.map(function (t, i) {
           return '<div class="peruse" style="grid-template-columns:minmax(0,1fr) auto"><span>' + t.name + '</span><div class="qty"><button type="button" data-act="cnt" data-p="' + pi + '" data-i="' + i + '" data-v="-1" aria-label="Fewer ' + t.name + ' roles">-</button><span>' + P.counts[i] + '</span><button type="button" data-act="cnt" data-p="' + pi + '" data-i="' + i + '" data-v="1" aria-label="More ' + t.name + ' roles">+</button></div></div>';
         }).join("") + '<p class="hint">' + (n ? plural(n, "role") + " in this package." : "Add at least one role.") + '</p>' +
@@ -638,7 +638,7 @@
       var d = C.depths[P.depth], multi = livePkgs().length > 1;
       svc.push("<p><strong>Recruiting" + (multi ? ", package " + (pi + 1) : "") + ": " + d.name + ".</strong> For " + plural(recRoles(P), "role") + ": " + recMix(P) + (P.focus ? " (" + esc(P.focus) + ")" : "") + ", " + C.pace[P.pace].name.toLowerCase() + " pace, estimated " + plural(recWeeks(P), "week") + ". Long Lead will deliver:</p><ul>" +
         DELIVERABLES.filter(function (it) { return it[1] <= P.depth; }).map(function (it) { return "<li>" + it[0] + "</li>"; }).join("") + "</ul>" +
-        "<p>" + recVolume(P) + " Not every screen will be a fit, and heavier and lighter weeks are normal.</p>");
+        "<p>" + recVolume(P) + " " + (P.depth === 0 ? "Not every name will be interested" : "Not every screen will be a fit") + ", and heavier and lighter weeks are normal.</p>");
     });
     if (has.rec) svc.push("<p>Once a candidate moves forward, Client owns next steps unless they are listed above.</p>");
     if (has.advisory) svc.push("<p><strong>Advisory and embedded.</strong> Hiring strategy, talent acquisition operations, change management and/or leadership coaching delivered by The Inventory as described in Schedule A.</p>");
