@@ -544,7 +544,7 @@
         '<div><span class="label">Pace</span><div class="pills">' + C.pace.map(function (pc, i) { return '<button type="button" class="pill' + (i === P.pace ? " on" : "") + '" data-act="pace" data-p="' + pi + '" data-v="' + i + '">' + pc.name + "</button>"; }).join("") + '</div><p class="hint">' + C.pace[P.pace].def + "</p></div>" +
         '<div><span class="label">Estimated weeks</span><div class="range-row"><input type="range" min="' + pkgMin(P) + '" max="24" step="1" value="' + recWeeks(P) + '" data-act="weeks" data-p="' + pi + '" aria-label="Estimated weeks"><output>' + plural(recWeeks(P), "week") + "</output></div>" +
         '<p class="hint">Minimum ' + plural(pkgMin(P), "week") + " for this package, then weekly until filled.</p></div>" +
-        '<p class="hint team-only" style="border-top:1px dashed var(--accent);padding-top:8px;color:var(--accent)">Team only: ' + (Math.round(c.hrs * 10) / 10) + " hrs/wk = " + fmt(c.raw) + (n ? " (avg " + fmt(c.raw / Math.max(c.hrs, 0.01)) + "/hr)" : "") + (c.titles ? " + " + plural(c.titles, "extra role") + " at " + fmt(C.depths[P.depth].newTitle) : "") + (c.opens ? " + " + plural(c.opens, "extra opening") + " at " + fmt(C.depths[P.depth].sameTitle) : "") + (c.floored ? ". " + plural(c.floored, "level") + " raised to the " + fmt(C.depths[P.depth].floor) + "/wk minimum" : "") + "</p></div>";
+        '</div>';
     });
     h += '<button type="button" class="btn" data-act="padd">+ Add another package</button>' +
       '<div><span class="label">How you pay</span><div class="pills">' +
