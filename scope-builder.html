@@ -404,7 +404,7 @@
   function newPkg() { return { depth: 1, roles: C.tiers.map(function () { return []; }), pace: 0, weeks: C.roleMinWeeks }; }
   function freshState() {
     return {
-      rec: { on: true, billing: "lump-weekly", list: [newPkg()] },
+      rec: { on: true, billing: "weekly", list: [newPkg()] },
       ops: { on: false, size: 0, pick: C.opsPieces.map(function (p) { return !!p.locked; }) },
       advisory: { on: false, days: 1, months: 3, coaching: false, coachMonths: 3 },
       adhoc: { on: false, tier: 0, hrsOn: false, hrs: C.scale[0].hrs, weeks: 1, steps: C.adhocSteps.map(function () { return false; }), qty: C.perUse.map(function () { return 0; }) },
@@ -547,10 +547,7 @@
         '</div>';
     });
     h += '<button type="button" class="btn" data-act="padd">+ Add another package</button>' +
-      '<div><span class="label">How you pay</span><div class="pills">' +
-      [["lump-weekly", "Minimum weeks up front, then weekly"], ["lump-biweekly", "Minimum weeks up front, then every 2 weeks"], ["weekly", "Weekly"], ["biweekly", "Every 2 weeks"]].map(function (o) {
-        return '<button type="button" class="pill' + (R.billing === o[0] ? " on" : "") + '" data-act="billing" data-v="' + o[0] + '">' + o[1] + "</button>";
-      }).join("") + '</div><p class="hint">Minimums: ' + C.tiers.map(function (t) { return t.name + " " + plural(t.minWeeks, "week"); }).join(", ") + ".</p></div>" +
+      '<div><p class="hint">Minimums: ' + C.tiers.map(function (t) { return t.name + " " + plural(t.minWeeks, "week"); }).join(", ") + ".</p></div>" +
       "</div></section>";
 
     var ad = S.advisory;
