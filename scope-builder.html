@@ -321,7 +321,7 @@
     depths: [
       { name: "Sourced bench", stop: "Stops at outreach", hrs: 4, low: 3, high: 5, unit: "names", floor: 1500, sameTitle: 150, newTitle: 400 },
       { name: "Screened bench", stop: "Stops at screens", hrs: 6, low: 1, high: 2, unit: "screens", floor: 2000, sameTitle: 300, newTitle: 750 },
-      { name: "Full search", stop: "Stops at the offer", hrs: 10, low: 1, high: 2, unit: "screens", floor: 3000, sameTitle: 500, newTitle: 1250 }
+      { name: "Full search", stop: "Stops at the offer", hrs: 10, low: 1, high: 2, unit: "screens", floor: 3500, sameTitle: 1500, newTitle: 2000 }
     ],
     pace: [
       { name: "Steady", def: "Every role stays active at a steady weekly pace.", mult: 1 },
@@ -389,6 +389,7 @@
     try { var saved = JSON.parse(localStorage.getItem(STORE) || "null"); if (saved) C = Object.assign(clone(DEFAULTS), saved); } catch (e) {}
     if (C.tiers.length > DEFAULTS.tiers.length && /Coordinator/.test(C.tiers[0].name)) { C.tiers.shift(); saveC(); }
     C.depths.forEach(function (d, i) { ["floor", "sameTitle", "newTitle"].forEach(function (k) { if (d[k] === undefined && DEFAULTS.depths[i]) d[k] = DEFAULTS.depths[i][k]; }); });
+    if (!C.v4 && C.depths[2]) { C.depths[2].floor = 3500; C.depths[2].newTitle = 2000; C.depths[2].sameTitle = 1500; C.v4 = true; saveC(); }
     if (!C.v3) { C.hourlyBase = DEFAULTS.hourlyBase; C.tiers = clone(DEFAULTS.tiers); C.v3 = true; saveC(); }
   }
   function saveC() { try { localStorage.setItem(STORE, JSON.stringify(C)); } catch (e) {} }
