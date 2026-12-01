@@ -789,7 +789,9 @@
     var cell = function (path) { return '<td>$<input type="text" inputmode="numeric" class="set-cell" data-path="' + path + '" value="' + getPath(path) + '" aria-label="' + path + '"></td>'; };
     var tbl = '<fieldset style="grid-column:1/-1"><legend>Minimums and extras ($/wk)</legend><table class="set-table"><thead><tr><th>Level</th><th>Minimum per level</th><th>Another role, same level</th><th>Another opening, same role</th></tr></thead><tbody>' +
       C.depths.map(function (d, i) { return "<tr><td>" + d.name + "</td>" + cell("depths." + i + ".floor") + cell("depths." + i + ".newTitle") + cell("depths." + i + ".sameTitle") + "</tr>"; }).join("") + "</tbody></table></fieldset>";
-    h = tbl + h;
+    var hist = '<fieldset style="grid-column:1/-1"><legend>Full search pricing change (Dec 1, 2026)</legend><table class="set-table"><thead><tr><th>Full search</th><th>Before</th><th>Now</th></tr></thead><tbody>' +
+      [["Minimum per level", 3000, 3500], ["Another role, same level", 1250, 2000], ["Another opening, same role", 500, 1500]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + fmt(r[1]) + "</td><td>" + fmt(r[2]) + "</td></tr>"; }).join("") + "</tbody></table></fieldset>";
+    h = tbl + hist + h;
     $("setGrid").innerHTML = h;
   }
   if (isTeam) {
