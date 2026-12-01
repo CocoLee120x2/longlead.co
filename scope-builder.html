@@ -783,11 +783,12 @@
       C.tiers.map(function (t, i) { if (i === 0) return ""; return '<div class="set-row"><span>' + t.name + ' (% above Manager)</span><input type="number" step="5" data-path="tiers.' + i + '.mult" data-pct="1" value="' + Math.round((t.mult - 1) * 100) + '"></div>'; }).join("") + "</fieldset>";
     h += '<fieldset><legend>Recruiting</legend>' + C.depths.map(function (d, i) { return setInput(d.name + " (hrs per role per week)", "depths." + i + ".hrs", 0.5); }).join("") +
       setInput("Each additional level (% off hours)", "extraRolePct") + "</fieldset>";
-    var cell = function (path) { return '<td>$<input type="text" inputmode="numeric" class="set-cell" data-path="' + path + '" value="' + getPath(path) + '" aria-label="' + path + '"></td>'; };
-    h += '<fieldset style="grid-column:1/-1"><legend>Minimums and extras ($/wk)</legend><table class="set-table"><thead><tr><th>Level</th><th>Minimum per level</th><th>Another role, same level</th><th>Another opening, same role</th></tr></thead><tbody>' +
-      C.depths.map(function (d, i) { return "<tr><td>" + d.name + "</td>" + cell("depths." + i + ".floor") + cell("depths." + i + ".newTitle") + cell("depths." + i + ".sameTitle") + "</tr>"; }).join("") + "</tbody></table></fieldset>";
     h += '<fieldset><legend>Talent operations</legend>' + setInput("Day rate ($)", "dayRate", 50) + C.opsPieces.map(function (p, i) { return setInput(p.name + " (days)", "opsPieces." + i + ".days", 0.5); }).join("") + "</fieldset>";
     h += '<fieldset><legend>Advisory</legend>' + C.embedded.map(function (v, i) { return setInput("Embedded " + plural(i + 1, "day") + "/wk ($/mo)", "embedded." + i, 500); }).join("") + setInput("Coaching ($/mo)", "coaching", 100) + "</fieldset>";
+    var cell = function (path) { return '<td>$<input type="text" inputmode="numeric" class="set-cell" data-path="' + path + '" value="' + getPath(path) + '" aria-label="' + path + '"></td>'; };
+    var tbl = '<fieldset style="grid-column:1/-1"><legend>Minimums and extras ($/wk)</legend><table class="set-table"><thead><tr><th>Level</th><th>Minimum per level</th><th>Another role, same level</th><th>Another opening, same role</th></tr></thead><tbody>' +
+      C.depths.map(function (d, i) { return "<tr><td>" + d.name + "</td>" + cell("depths." + i + ".floor") + cell("depths." + i + ".newTitle") + cell("depths." + i + ".sameTitle") + "</tr>"; }).join("") + "</tbody></table></fieldset>";
+    h = tbl + h;
     $("setGrid").innerHTML = h;
   }
   if (isTeam) {
