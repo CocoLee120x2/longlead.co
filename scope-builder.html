@@ -162,6 +162,14 @@
   .set-grid legend { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); padding: 0 4px; }
   .set-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; align-items: center; font-size: 13px; }
   .set-row input { padding: 5px 7px; font-size: 13px; }
+  .set-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .set-table th { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); text-align: left; font-weight: 400; padding: 6px 8px; border-bottom: 1px solid var(--ink); }
+  .set-table td { padding: 6px 8px; border-bottom: 1px solid var(--rule); }
+  .set-table td:first-child { white-space: nowrap; }
+  .set-table td { font-family: var(--mono); font-size: 14px; }
+  .set-table td:first-child { font-family: var(--sans); font-size: 14px; }
+  .set-cell { border: 0 !important; background: transparent !important; padding: 0 !important; width: 70px !important; font-family: var(--mono) !important; font-size: 14px !important; color: var(--ink) !important; }
+  .set-cell:focus { outline: none; border-bottom: 1px solid var(--accent) !important; }
 
   .sp-tog { display: flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 999px; padding: 3px; gap: 2px; }
   .sp-tog button { font: 500 14px var(--sans); background: none; border: 0; color: var(--ink-soft); padding: 7px 14px; border-radius: 999px; cursor: pointer; }
@@ -775,7 +783,9 @@
       C.tiers.map(function (t, i) { if (i === 0) return ""; return '<div class="set-row"><span>' + t.name + ' (% above Manager)</span><input type="number" step="5" data-path="tiers.' + i + '.mult" data-pct="1" value="' + Math.round((t.mult - 1) * 100) + '"></div>'; }).join("") + "</fieldset>";
     h += '<fieldset><legend>Recruiting</legend>' + C.depths.map(function (d, i) { return setInput(d.name + " (hrs per role per week)", "depths." + i + ".hrs", 0.5); }).join("") +
       setInput("Each additional level (% off hours)", "extraRolePct") + "</fieldset>";
-    h += '<fieldset><legend>Minimums and extras ($/wk)</legend>' + C.depths.map(function (d, i) { return setInput(d.name + " minimum per level", "depths." + i + ".floor", 50) + setInput(d.name + " extra role, same level", "depths." + i + ".newTitle", 50) + setInput(d.name + " extra opening, same role", "depths." + i + ".sameTitle", 50); }).join("") + "</fieldset>";
+    var cell = function (path) { return '<td>$<input type="text" inputmode="numeric" class="set-cell" data-path="' + path + '" value="' + getPath(path) + '" aria-label="' + path + '"></td>'; };
+    h += '<fieldset style="grid-column:1/-1"><legend>Minimums and extras ($/wk)</legend><table class="set-table"><thead><tr><th>Level</th><th>Minimum per level</th><th>Another role, same level</th><th>Another opening, same role</th></tr></thead><tbody>' +
+      C.depths.map(function (d, i) { return "<tr><td>" + d.name + "</td>" + cell("depths." + i + ".floor") + cell("depths." + i + ".newTitle") + cell("depths." + i + ".sameTitle") + "</tr>"; }).join("") + "</tbody></table></fieldset>";
     h += '<fieldset><legend>Talent operations</legend>' + setInput("Day rate ($)", "dayRate", 50) + C.opsPieces.map(function (p, i) { return setInput(p.name + " (days)", "opsPieces." + i + ".days", 0.5); }).join("") + "</fieldset>";
     h += '<fieldset><legend>Advisory</legend>' + C.embedded.map(function (v, i) { return setInput("Embedded " + plural(i + 1, "day") + "/wk ($/mo)", "embedded." + i, 500); }).join("") + setInput("Coaching ($/mo)", "coaching", 100) + "</fieldset>";
     $("setGrid").innerHTML = h;
