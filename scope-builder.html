@@ -304,11 +304,11 @@
 (function () {
   /* ======= FILE DEFAULTS: edit these, or paste exported settings here ======= */
   var DEFAULTS = {
-    hourlyBase: 150,
+    hourlyBase: 125,
     tiers: [
-      { name: "Manager / Sr Manager", def: "Managers and senior managers.", mult: 1.15 },
-      { name: "Director / VP", def: "Directors and VPs.", mult: 1.3 },
-      { name: "C-suite", def: "C-suite and executive roles.", mult: 1.5 }
+      { name: "Manager / Sr Manager", def: "Up to 9.5 years of experience", mult: 1 },
+      { name: "Director / VP", def: "10+ years of experience", mult: 1.15 },
+      { name: "C-suite", def: "Executive leadership", mult: 1.3 }
     ],
     depths: [
       { name: "Sourced bench", stop: "Stops at outreach", hrs: 4, low: 3, high: 5, unit: "names" },
@@ -380,6 +380,7 @@
   if (isTeam) {
     try { var saved = JSON.parse(localStorage.getItem(STORE) || "null"); if (saved) C = Object.assign(clone(DEFAULTS), saved); } catch (e) {}
     if (C.tiers.length > DEFAULTS.tiers.length && /Coordinator/.test(C.tiers[0].name)) { C.tiers.shift(); saveC(); }
+    if (!C.v3) { C.hourlyBase = DEFAULTS.hourlyBase; C.tiers = clone(DEFAULTS.tiers); C.v3 = true; saveC(); }
   }
   function saveC() { try { localStorage.setItem(STORE, JSON.stringify(C)); } catch (e) {} }
 
@@ -513,7 +514,7 @@
         }).join("") + '</ul></div>' +
         '<div><span class="label">Roles by level</span>' + C.tiers.map(function (t, i) {
           var l = P.roles[i];
-          return '<div style="border-bottom:1px solid var(--rule);padding:10px 0"><div style="display:flex;justify-content:space-between;gap:10px"><span>' + t.name + '</span><span class="mono">' + (l.length ? plural(l.length, "role") : "") + "</span></div>" +
+          return '<div style="border-bottom:1px solid var(--rule);padding:10px 0"><div style="display:flex;justify-content:space-between;gap:10px"><span>' + t.name + ' <span class="soft" style="font-size:13px">' + t.def + '</span></span><span class="mono">' + (l.length ? plural(l.length, "role") : "") + "</span></div>" +
             l.map(function (r, k) {
               return '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;margin-top:8px"><input type="text" placeholder="Role title" value="' + esc(r.t) + '" data-act="rtitle" data-p="' + pi + '" data-i="' + i + '" data-k="' + k + '" aria-label="Role title">' +
                 '<div class="qty"><span class="soft" style="font-size:13px;min-width:0">Openings</span><button type="button" data-act="ropen" data-p="' + pi + '" data-i="' + i + '" data-k="' + k + '" data-v="-1" aria-label="Fewer openings">-</button><span>' + r.n + '</span><button type="button" data-act="ropen" data-p="' + pi + '" data-i="' + i + '" data-k="' + k + '" data-v="1" aria-label="More openings">+</button></div>' +
@@ -544,7 +545,7 @@
 
     var x = S.adhoc;
     h += '<section class="card' + (x.on ? "" : " off") + '">' + head("04", "adhoc", "Ad hoc", "Add a single step, book weekly hours, or buy video screens by the piece.", x.on) + '<div class="mod-body">' +
-      '<div><span class="label">Seniority</span>' + pills("atier", C.tiers, x.tier) + "</div>" +
+      '<div><span class="label">Seniority</span>' + pills("atier", C.tiers, x.tier) + '<p class="hint">' + C.tiers[x.tier].def + "</p></div>" +
       '<div><span class="label">Single steps</span><div class="steps">' + C.adhocSteps.map(function (s, i) {
         return '<label class="step" style="grid-template-columns:22px minmax(0,1fr) 90px"><input type="checkbox" data-act="step" data-v="' + i + '"' + (x.steps[i] ? " checked" : "") + "><span>" + s[0] + '</span><span class="p">' + fmt(s[1] * hourly(x.tier)) + "</span></label>";
       }).join("") + "</div></div>" +
@@ -764,8 +765,8 @@
   function getPath(p) { return p.split(".").reduce(function (o, k) { return o[k]; }, C); }
   function setPath(p, v) { var k = p.split("."), o = C; for (var i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = v; }
   function renderSettings() {
-    var h = '<fieldset><legend>Hourly rate</legend>' + setInput("Base hourly rate ($)", "hourlyBase") +
-      C.tiers.map(function (t, i) { return '<div class="set-row"><span>' + t.name + ' (% above base)</span><input type="number" step="5" data-path="tiers.' + i + '.mult" data-pct="1" value="' + Math.round((t.mult - 1) * 100) + '"></div>'; }).join("") + "</fieldset>";
+    var h = '<fieldset><legend>Hourly rate</legend>' + setInput("Manager / Sr Manager rate ($/hr)", "hourlyBase") +
+      C.tiers.map(function (t, i) { if (i === 0) return ""; return '<div class="set-row"><span>' + t.name + ' (% above Manager)</span><input type="number" step="5" data-path="tiers.' + i + '.mult" data-pct="1" value="' + Math.round((t.mult - 1) * 100) + '"></div>'; }).join("") + "</fieldset>";
     h += '<fieldset><legend>Recruiting</legend>' + C.depths.map(function (d, i) { return setInput(d.name + " (hrs per role per week)", "depths." + i + ".hrs", 0.5); }).join("") +
       setInput("Each additional role (% off)", "extraRolePct") + setInput("Each extra opening ($/wk)", "openingRate", 50) + setInput("Weekly floor ($)", "floor", 50) + "</fieldset>";
     h += '<fieldset><legend>Talent operations</legend>' + setInput("Day rate ($)", "dayRate", 50) + C.opsPieces.map(function (p, i) { return setInput(p.name + " (days)", "opsPieces." + i + ".days", 0.5); }).join("") + "</fieldset>";
