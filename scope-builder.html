@@ -306,7 +306,6 @@
   var DEFAULTS = {
     hourlyBase: 150,
     tiers: [
-      { name: "Coordinator / Associate", def: "Coordinators, associates and specialists.", mult: 1 },
       { name: "Manager / Sr Manager", def: "Managers and senior managers.", mult: 1.15 },
       { name: "Director / VP", def: "Directors and VPs.", mult: 1.3 },
       { name: "C-suite", def: "C-suite and executive roles.", mult: 1.5 }
@@ -380,6 +379,7 @@
   var C = clone(DEFAULTS);
   if (isTeam) {
     try { var saved = JSON.parse(localStorage.getItem(STORE) || "null"); if (saved) C = Object.assign(clone(DEFAULTS), saved); } catch (e) {}
+    if (C.tiers.length > DEFAULTS.tiers.length && /Coordinator/.test(C.tiers[0].name)) { C.tiers.shift(); saveC(); }
   }
   function saveC() { try { localStorage.setItem(STORE, JSON.stringify(C)); } catch (e) {} }
 
@@ -388,13 +388,13 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
 
-  function newPkg() { return { depth: 1, roles: [[], [], [], []], pace: 0, weeks: C.roleMinWeeks }; }
+  function newPkg() { return { depth: 1, roles: C.tiers.map(function () { return []; }), pace: 0, weeks: C.roleMinWeeks }; }
   function freshState() {
     return {
       rec: { on: true, billing: "lump-weekly", list: [newPkg()] },
       ops: { on: false, size: 0, pick: C.opsPieces.map(function (p) { return !!p.locked; }) },
       advisory: { on: false, days: 1, months: 3, coaching: false, coachMonths: 3 },
-      adhoc: { on: false, tier: 1, hrsOn: false, hrs: C.scale[0].hrs, weeks: 1, steps: C.adhocSteps.map(function () { return false; }), qty: C.perUse.map(function () { return 0; }) },
+      adhoc: { on: false, tier: 0, hrsOn: false, hrs: C.scale[0].hrs, weeks: 1, steps: C.adhocSteps.map(function () { return false; }), qty: C.perUse.map(function () { return 0; }) },
       confidential: false
     };
   }
@@ -512,7 +512,6 @@
           return "<li" + (it[1] > P.depth ? ' class="x"' : "") + ">" + it[0] + "</li>";
         }).join("") + '</ul></div>' +
         '<div><span class="label">Roles by level</span>' + C.tiers.map(function (t, i) {
-          if (i === 0) return "";
           var l = P.roles[i];
           return '<div style="border-bottom:1px solid var(--rule);padding:10px 0"><div style="display:flex;justify-content:space-between;gap:10px"><span>' + t.name + '</span><span class="mono">' + (l.length ? plural(l.length, "role") : "") + "</span></div>" +
             l.map(function (r, k) {
