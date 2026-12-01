@@ -422,15 +422,17 @@
     return parts.join(", ");
   }
   /* hours behind the scenes: each role = depth hours x pace x its level's rate; most senior role full price, the rest get the additional-role discount; each extra opening on the same role adds a flat weekly amount */
+  /* per level: first role = hours x rate, never under the per-role minimum; every extra role or opening at that level adds a flat weekly amount; each level after the most senior gets the additional-role discount on hours */
   function recCalc(P) {
-    var d = C.depths[P.depth], list = [], hrs = 0, raw = 0, seats = 0, base = 0, floored = 0;
-    for (var t = C.tiers.length - 1; t >= 0; t--) P.roles[t].forEach(function (r) { list.push(t); seats += r.n - 1; });
-    list.forEach(function (t, i) {
-      var h = d.hrs * C.pace[P.pace].mult * (i === 0 ? 1 : 1 - C.extraRolePct / 100), v = h * hourly(t);
-      hrs += h; raw += v;
+    var d = C.depths[P.depth], hrs = 0, raw = 0, seats = 0, base = 0, floored = 0, lead = 0;
+    for (var t = C.tiers.length - 1; t >= 0; t--) {
+      var l = P.roles[t]; if (!l.length) continue;
+      var h = d.hrs * C.pace[P.pace].mult * (lead === 0 ? 1 : 1 - C.extraRolePct / 100), v = h * hourly(t);
+      lead++; hrs += h; raw += v;
       if (v < C.floor) floored++;
       base += Math.max(C.floor, v);
-    });
+      seats += (l.length - 1) + l.reduce(function (a, r) { return a + r.n - 1; }, 0);
+    }
     var extra = seats * C.openingRate;
     return { hrs: hrs, raw: raw, extra: extra, seats: seats, floored: floored, base: base + extra };
   }
@@ -523,11 +525,11 @@
                 '<button type="button" class="btn link" data-act="rdel" data-p="' + pi + '" data-i="' + i + '" data-k="' + k + '">Remove</button></div>';
             }).join("") +
             '<button type="button" class="btn" style="margin-top:8px;padding:5px 10px" data-act="radd" data-p="' + pi + '" data-i="' + i + '">+ Add a ' + t.name.split(" /")[0] + " role</button></div>";
-        }).join("") + '<p class="hint">' + (n ? plural(n, "role") + ", " + plural(recOpenings(P), "opening") + " in this package. Each extra opening on the same role adds " + fmt(C.openingRate) + "/wk." : "Add at least one role.") + "</p></div>" +
+        }).join("") + '<p class="hint">' + (n ? plural(n, "role") + ", " + plural(recOpenings(P), "opening") + " in this package. Each level starts at " + fmt(C.floor) + "/wk; every extra role or opening at the same level adds " + fmt(C.openingRate) + "/wk." : "Add at least one role.") + "</p></div>" +
         '<div><span class="label">Pace</span><div class="pills">' + C.pace.map(function (pc, i) { return '<button type="button" class="pill' + (i === P.pace ? " on" : "") + '" data-act="pace" data-p="' + pi + '" data-v="' + i + '">' + pc.name + "</button>"; }).join("") + '</div><p class="hint">' + C.pace[P.pace].def + "</p></div>" +
         '<div><span class="label">Estimated weeks</span><div class="range-row"><input type="range" min="' + (lump ? C.roleMinWeeks : 1) + '" max="16" step="1" value="' + recWeeks(P) + '" data-act="weeks" data-p="' + pi + '" aria-label="Estimated weeks"><output>' + plural(recWeeks(P), "week") + "</output></div>" +
         (P.weeks < C.roleMinWeeks && !lump ? '<p class="hint warn">We suggest at least ' + C.roleMinWeeks + " weeks to start.</p>" : "") + "</div>" +
-        '<p class="hint team-only" style="border-top:1px dashed var(--accent);padding-top:8px;color:var(--accent)">Team only: ' + (Math.round(c.hrs * 10) / 10) + " hrs/wk = " + fmt(c.raw) + (n ? " (avg " + fmt(c.raw / Math.max(c.hrs, 0.01)) + "/hr)" : "") + (c.seats ? " + " + plural(c.seats, "extra opening") + " at " + fmt(C.openingRate) + "/wk" : "") + (c.floored ? ". " + plural(c.floored, "role") + " raised to the " + fmt(C.floor) + "/wk per-role minimum" : "") + "</p></div>";
+        '<p class="hint team-only" style="border-top:1px dashed var(--accent);padding-top:8px;color:var(--accent)">Team only: ' + (Math.round(c.hrs * 10) / 10) + " hrs/wk = " + fmt(c.raw) + (n ? " (avg " + fmt(c.raw / Math.max(c.hrs, 0.01)) + "/hr)" : "") + (c.seats ? " + " + c.seats + (c.seats === 1 ? " extra role or opening" : " extra roles or openings") + " at " + fmt(C.openingRate) + "/wk" : "") + (c.floored ? ". " + plural(c.floored, "level") + " raised to the " + fmt(C.floor) + "/wk minimum" : "") + "</p></div>";
     });
     h += '<button type="button" class="btn" data-act="padd">+ Add another package</button>' +
       '<div><span class="label">How you pay</span><div class="pills">' +
@@ -770,7 +772,7 @@
     var h = '<fieldset><legend>Hourly rate</legend>' + setInput("Manager / Sr Manager rate ($/hr)", "hourlyBase") +
       C.tiers.map(function (t, i) { if (i === 0) return ""; return '<div class="set-row"><span>' + t.name + ' (% above Manager)</span><input type="number" step="5" data-path="tiers.' + i + '.mult" data-pct="1" value="' + Math.round((t.mult - 1) * 100) + '"></div>'; }).join("") + "</fieldset>";
     h += '<fieldset><legend>Recruiting</legend>' + C.depths.map(function (d, i) { return setInput(d.name + " (hrs per role per week)", "depths." + i + ".hrs", 0.5); }).join("") +
-      setInput("Each additional role (% off)", "extraRolePct") + setInput("Each extra opening ($/wk)", "openingRate", 50) + setInput("Minimum per role ($/wk)", "floor", 50) + "</fieldset>";
+      setInput("Each additional level (% off hours)", "extraRolePct") + setInput("Each extra role or opening, same level ($/wk)", "openingRate", 50) + setInput("Minimum per level ($/wk)", "floor", 50) + "</fieldset>";
     h += '<fieldset><legend>Talent operations</legend>' + setInput("Day rate ($)", "dayRate", 50) + C.opsPieces.map(function (p, i) { return setInput(p.name + " (days)", "opsPieces." + i + ".days", 0.5); }).join("") + "</fieldset>";
     h += '<fieldset><legend>Advisory</legend>' + C.embedded.map(function (v, i) { return setInput("Embedded " + plural(i + 1, "day") + "/wk ($/mo)", "embedded." + i, 500); }).join("") + setInput("Coaching ($/mo)", "coaching", 100) + "</fieldset>";
     $("setGrid").innerHTML = h;
