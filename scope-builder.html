@@ -512,6 +512,7 @@
           return "<li" + (it[1] > P.depth ? ' class="x"' : "") + ">" + it[0] + "</li>";
         }).join("") + '</ul></div>' +
         '<div><span class="label">Roles by level</span>' + C.tiers.map(function (t, i) {
+          if (i === 0) return "";
           var l = P.roles[i];
           return '<div style="border-bottom:1px solid var(--rule);padding:10px 0"><div style="display:flex;justify-content:space-between;gap:10px"><span>' + t.name + '</span><span class="mono">' + (l.length ? plural(l.length, "role") : "") + "</span></div>" +
             l.map(function (r, k) {
