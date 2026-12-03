@@ -185,8 +185,8 @@
   .sp-card .v { font-family: var(--serif); font-size: 1.7rem; line-height: 1.1; margin-top: 4px; }
   .sp-card .d { font-family: var(--mono); font-size: 12px; color: var(--accent); }
   .sp-warn { font-family: var(--mono); font-size: 12px; text-transform: uppercase; margin: 12px 0; }
-  .sp-warn.sticky { position: sticky; bottom: 0; margin: 0; padding: 10px 0; background: var(--card); border-top: 1px solid var(--rule); z-index: 3; }
-  .sp-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 160px 44px 150px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
+  .sp-flag { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .04em; margin-top: 2px; min-height: 12px; }
+  .sp-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 150px 72px 150px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
   .sp-row.h { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); border-bottom: 1px solid var(--ink); }
   .sp-row .n { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); }
   .sp-row .p { font-family: var(--mono); font-size: 14px; text-align: right; }
@@ -300,7 +300,6 @@
     <p class="hint" id="spNote" hidden>Check the steps this client needs, then set each share and owner. Unchecked steps count as 0%.</p>
     <div class="sp-row h"><span>#</span><span>Step</span><span>Share</span><span></span><span>Owner</span></div>
     <div id="spRows"></div>
-    <div class="sp-warn sticky" id="spWarn2"></div>
     <div class="sp-foot">
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="spGive"> Give the house share to The Inventory for BD expenses</label>
       <button class="btn" type="button" id="spReset">Reset this model</button>
@@ -850,14 +849,16 @@
       PARTIES.map(function (o) { return '<div class="sp-card"><div class="l">' + o + '</div><div class="v">' + pf(t[o]) + '</div><div class="d">' + fmt(fee * t[o] / 100) + "</div></div>"; }).join("");
     var col = sum === 100 ? "var(--accent)" : "var(--late)";
     var txt = sum === 100 ? "Total 100%" : "Total " + sum + "%. " + (sum > 100 ? "Over by " + (sum - 100) : "Under by " + (100 - sum)) + " points";
-    [$("spWarn"), $("spWarn2")].forEach(function (w) { if (w) { w.style.color = col; w.textContent = txt; } });
+    var w = $("spWarn"); if (w) { w.style.color = col; w.textContent = txt; }
+    var flag = sum === 100 ? "✓ 100%" : (sum > 100 ? "+" + (sum - 100) + " over" : "-" + (100 - sum) + " under");
+    spState[spModel].forEach(function (r, i) { var f = $("spf" + i); if (f) { f.textContent = flag; f.style.color = col; } });
   }
   function renderSplit() {
     $("spTog").innerHTML = MODELS.map(function (m, i) { return '<button type="button" data-m="' + i + '"' + (i === spModel ? ' class="on"' : "") + ">" + m.name + "</button>"; }).join("");
     $("spNote").hidden = !MODELS[spModel].pick;
     $("spRows").innerHTML = spState[spModel].map(function (r, i) {
       var lead = MODELS[spModel].pick ? '<span class="n"><input type="checkbox" data-c="' + i + '"' + (isOn(r) ? " checked" : "") + ' aria-label="Include ' + r[0] + '"></span>' : '<span class="n">' + String(i + 1).padStart(2, "0") + "</span>";
-      return '<div class="sp-row' + (isOn(r) ? "" : " off") + '">' + lead + "<span>" + r[0] + '</span><input type="range" min="0" max="80" step="5" value="' + r[1] + '" data-i="' + i + '" aria-label="' + r[0] + ' share"><span class="p" id="sp' + i + '">' + r[1] + '%</span><select data-o="' + i + '" aria-label="' + r[0] + ' owner">' +
+      return '<div class="sp-row' + (isOn(r) ? "" : " off") + '">' + lead + "<span>" + r[0] + '</span><input type="range" min="0" max="80" step="5" value="' + r[1] + '" data-i="' + i + '" aria-label="' + r[0] + ' share"><span class="p"><span id="sp' + i + '">' + r[1] + '%</span><span class="sp-flag" id="spf' + i + '"></span></span><select data-o="' + i + '" aria-label="' + r[0] + ' owner">' +
         OWN.map(function (o) { return "<option" + (o === r[2] ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select></div>";
     }).join("");
     renderSplitCards();
